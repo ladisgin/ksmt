@@ -7,6 +7,7 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
+import java.util.stream.Stream
 import kotlin.time.Duration
 
 internal class RealProcess(executable: String, arguments: List<String>) {
@@ -25,7 +26,25 @@ internal class RealProcess(executable: String, arguments: List<String>) {
     @Synchronized
     fun interrupt() {
         cancelled = true
-        active?.destroyForcibly()
+        active?.stopSolver()
+    }
+
+    // Launchers may wait for a separate solver process. Snapshot the descendants
+    // before killing the launcher, using the Java 9 API only when available.
+    private fun Process.stopSolver() {
+        try {
+            val descendants = Process::class.java.getMethod("descendants").invoke(this) as Stream<*>
+            descendants.use { handles ->
+                val destroy = Class.forName("java.lang.ProcessHandle").getMethod("destroyForcibly")
+                handles.toArray().reversedArray().forEach { destroy.invoke(it) }
+            }
+        } catch (_: ReflectiveOperationException) {
+            // Java 8 can terminate only the direct process.
+        } catch (_: SecurityException) {
+            // Process inspection may be forbidden even if we own the launcher.
+        } finally {
+            destroyForcibly()
+        }
     }
 
     // File redirection also bounds the wait when the executable never consumes stdin.
@@ -55,7 +74,7 @@ internal class RealProcess(executable: String, arguments: List<String>) {
                 return output.readText().trim(' ', '\t', '\r', '\n')
             } finally {
                 synchronized(this) {
-                    if (process.isAlive) process.destroyForcibly()
+                    if (process.isAlive) process.stopSolver()
                     active = null
                 }
             }

@@ -5,7 +5,9 @@ import io.ksmt.expr.KExpr
 import io.ksmt.sort.KBoolSort
 import io.ksmt.solver.KSolverStatus
 import io.ksmt.utils.ArithUtils.toRealValue
+import org.junit.jupiter.api.condition.EnabledForJreRange
 import org.junit.jupiter.api.condition.EnabledOnOs
+import org.junit.jupiter.api.condition.JRE
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Files
 import java.util.concurrent.Executors
@@ -13,6 +15,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -88,6 +91,38 @@ class RealProcessTest {
                 assertNull(solver.getRationalValue(x, 2.seconds))
                 assertEquals(KSolverStatus.SAT, solver.check(2.seconds))
             }
+        }
+    }
+
+    @Test
+    @EnabledOnOs(OS.LINUX, OS.MAC)
+    @EnabledForJreRange(min = JRE.JAVA_9)
+    fun timeoutAndInterruptStopChildrenOfAWaitingLauncher() = KContext().use { ctx ->
+        val dir = Files.createTempDirectory("ksmt-launcher-").toFile()
+        val started = dir.resolve("started")
+        val survived = dir.resolve("survived")
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            // The child finishes on its own after one second even if cancellation is broken.
+            val script = """(echo started > "$1"; /bin/sleep 1 && echo survived > "$2") & wait"""
+            val args = listOf("-c", script, "sh", started.absolutePath, survived.absolutePath)
+            ctx.testSolver("/bin/sh", args).use { solver ->
+                assertEquals(KSolverStatus.UNKNOWN, solver.check(500.milliseconds))
+                assertContains(solver.reasonOfUnknown(), "timeout")
+                assertTrue(started.delete())
+                val result = executor.submit<KSolverStatus> { solver.check(5.seconds) }
+                val start = System.nanoTime()
+                while (!started.exists() && System.nanoTime() - start < TimeUnit.SECONDS.toNanos(2)) Thread.sleep(5)
+                assertTrue(started.exists())
+                solver.interrupt()
+                assertEquals(KSolverStatus.UNKNOWN, result.get(2, TimeUnit.SECONDS))
+                assertContains(solver.reasonOfUnknown(), "interrupted")
+                Thread.sleep(1500)
+                assertFalse(survived.exists())
+            }
+        } finally {
+            executor.shutdownNow()
+            dir.deleteRecursively()
         }
     }
 
