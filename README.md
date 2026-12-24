@@ -112,6 +112,13 @@ With KSMT portfolio solving, you can run multiple solvers in parallel on the sam
 
 For detailed instructions on running multiple solvers, see [Advanced usage](docs/advanced-usage.md).
 
+### Interval queries with dReal
+
+The optional [ksmt-dreal module](ksmt-dreal/README.md) uses a separately installed
+dReal 4 executable. Its `checkInterval` API exposes raw candidate boxes
+from δ-sat replies. Validate candidates on the original formula. The standard `check` API reports `UNKNOWN` for
+these boxes and requires an independent solver to confirm `UNSAT`.
+
 ### Running solvers in separate processes
 
 Most of the SMT solvers are research projects — they are implemented via native libraries and are sometimes not 
