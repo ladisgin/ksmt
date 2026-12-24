@@ -1,5 +1,6 @@
 rootProject.name = "ksmt"
 include("ksmt-core")
+include("ksmt-real-smtlib")
 
 include("ksmt-z3")
 include("ksmt-z3:ksmt-z3-core")
@@ -22,6 +23,7 @@ include("ksmt-runner:solver-generator")
 
 include("ksmt-test")
 include("ksmt-symfpu")
+include("ksmt-dreal")
 
 pluginManagement {
     repositories {

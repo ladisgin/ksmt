@@ -62,6 +62,9 @@ You can also use SMT solvers across multiple theories:
 
 [^1]: IEEE Floats are supported in Yices2 using ksmt-symfpu 
 
+The optional [real SMT-LIB module](ksmt-real-smtlib/README.md) adds exact rational
+and trigonometric queries via standalone command-line solvers.
+
 ### Solver-agnostic formula representation
 
 Various scenarios are available for using SMT solvers: you can use a single solver to determine whether a formula is
@@ -111,6 +114,13 @@ With KSMT portfolio solving, you can run multiple solvers in parallel on the sam
 (the fastest) result.
 
 For detailed instructions on running multiple solvers, see [Advanced usage](docs/advanced-usage.md).
+
+### Interval queries with dReal
+
+The optional [ksmt-dreal module](ksmt-dreal/README.md) uses a separately installed
+dReal 4 executable. Its `checkInterval` API exposes raw candidate boxes
+from δ-sat replies. Validate candidates on the original formula. The standard `check` API reports `UNKNOWN` for
+these boxes and requires an independent solver to confirm `UNSAT`.
 
 ### Running solvers in separate processes
 
