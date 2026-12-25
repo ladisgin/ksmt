@@ -6,9 +6,20 @@ import io.ksmt.KAst
 import io.ksmt.decl.KDecl
 import io.ksmt.decl.KDeclVisitor
 import io.ksmt.decl.KFuncDecl
+import io.ksmt.decl.KRealAcosDecl
+import io.ksmt.decl.KRealAcotDecl
+import io.ksmt.decl.KRealAcscDecl
+import io.ksmt.decl.KRealAsecDecl
+import io.ksmt.decl.KRealAsinDecl
+import io.ksmt.decl.KRealAtanDecl
 import io.ksmt.decl.KRealCosDecl
+import io.ksmt.decl.KRealCotDecl
+import io.ksmt.decl.KRealCscDecl
+import io.ksmt.decl.KRealExpDecl
 import io.ksmt.decl.KRealPiDecl
+import io.ksmt.decl.KRealSecDecl
 import io.ksmt.decl.KRealSinDecl
+import io.ksmt.decl.KRealTanDecl
 import io.ksmt.expr.KAddArithExpr
 import io.ksmt.expr.KAndBinaryExpr
 import io.ksmt.expr.KAndExpr
@@ -139,10 +150,21 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
 import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealNumExpr
 import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -323,6 +345,17 @@ class AstSerializer(
         override fun visit(decl: KRealPiDecl) = serializeBuiltin(decl, ExprKind.RealPiExpr)
         override fun visit(decl: KRealSinDecl) = serializeBuiltin(decl, ExprKind.RealSinExpr)
         override fun visit(decl: KRealCosDecl) = serializeBuiltin(decl, ExprKind.RealCosExpr)
+        override fun visit(decl: KRealTanDecl) = serializeBuiltin(decl, ExprKind.RealTanExpr)
+        override fun visit(decl: KRealCotDecl) = serializeBuiltin(decl, ExprKind.RealCotExpr)
+        override fun visit(decl: KRealSecDecl) = serializeBuiltin(decl, ExprKind.RealSecExpr)
+        override fun visit(decl: KRealCscDecl) = serializeBuiltin(decl, ExprKind.RealCscExpr)
+        override fun visit(decl: KRealAsinDecl) = serializeBuiltin(decl, ExprKind.RealAsinExpr)
+        override fun visit(decl: KRealAcosDecl) = serializeBuiltin(decl, ExprKind.RealAcosExpr)
+        override fun visit(decl: KRealAtanDecl) = serializeBuiltin(decl, ExprKind.RealAtanExpr)
+        override fun visit(decl: KRealAcotDecl) = serializeBuiltin(decl, ExprKind.RealAcotExpr)
+        override fun visit(decl: KRealAsecDecl) = serializeBuiltin(decl, ExprKind.RealAsecExpr)
+        override fun visit(decl: KRealAcscDecl) = serializeBuiltin(decl, ExprKind.RealAcscExpr)
+        override fun visit(decl: KRealExpDecl) = serializeBuiltin(decl, ExprKind.RealExpExpr)
 
         private fun serializeBuiltin(decl: KDecl<*>, kind: ExprKind) {
             serializedDecl = decl.serializeAst {
@@ -1120,6 +1153,28 @@ class AstSerializer(
     override fun transform(expr: KRealSinExpr) = with(expr) { serialize(arg) }
 
     override fun transform(expr: KRealCosExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealTanExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealCotExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealSecExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealCscExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealAsinExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealAcosExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealAtanExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealAcotExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealAsecExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealAcscExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealExpExpr) = with(expr) { serialize(arg) }
 
     override fun transform(expr: KExistentialQuantifier) = with(expr) {
         transform(body) { body: Int ->

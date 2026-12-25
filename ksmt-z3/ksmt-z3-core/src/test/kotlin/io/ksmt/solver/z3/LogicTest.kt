@@ -30,9 +30,24 @@ class LogicTest {
     fun rejectTranscendentalTermsWithoutExplicitLogic() {
         with(ctx) {
             val x = mkConst("x", realSort)
-            for (term in listOf(mkRealPi(), mkRealSin(x), mkRealCos(x))) {
+            val terms = listOf(
+                mkRealPi(), mkRealSin(x), mkRealCos(x), mkRealTan(x), mkRealCot(x), mkRealSec(x), mkRealCsc(x),
+                mkRealAsin(x), mkRealAcos(x), mkRealAtan(x), mkRealAcot(x), mkRealAsec(x), mkRealAcsc(x), mkRealExp(x)
+            )
+            for (term in terms) {
                 assertFailsWith<KSolverUnsupportedFeatureException> { solver.assert(x eq term) }
             }
+        }
+    }
+
+    @Test
+    fun rejectBuiltinsAsUninterpretedSymbols() {
+        with(ctx) {
+            val sort = mkArraySort(realSort, realSort)
+            val array = mkFunctionAsArray(sort, mkRealSinDecl())
+            val symbol = mkConstApp(mkRealPiDecl())
+            assertFailsWith<KSolverUnsupportedFeatureException> { solver.assert(array eq mkConst("a", sort)) }
+            assertFailsWith<KSolverUnsupportedFeatureException> { solver.assert(symbol eq mkRealNum(3)) }
         }
     }
 

@@ -7,9 +7,8 @@ import io.ksmt.expr.KExpr
 import io.ksmt.expr.KFunctionApp
 import io.ksmt.expr.KMulArithExpr
 import io.ksmt.expr.KPowerArithExpr
-import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealPiExpr
-import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealUnaryExpr
 import io.ksmt.expr.KUniversalQuantifier
 import io.ksmt.expr.transformer.KNonRecursiveTransformer
 import io.ksmt.solver.KTheory
@@ -46,6 +45,7 @@ class KExprTheoryRequirement(ctx: KContext) : KNonRecursiveTransformer(ctx) {
     private val sortRequirementCollector = Sort2TheoryRequirement()
 
     override fun <T : KSort> transformExpr(expr: KExpr<T>): KExpr<T> {
+        if (expr is KRealPiExpr || expr is KRealUnaryExpr) usedTheories += NRAT
         expr.sort.accept(sortRequirementCollector)
         return super.transformExpr(expr)
     }
@@ -79,21 +79,6 @@ class KExprTheoryRequirement(ctx: KContext) : KNonRecursiveTransformer(ctx) {
 
     override fun <T : KArithSort> transform(expr: KPowerArithExpr<T>): KExpr<T> {
         usedTheories += if (expr.sort is KIntSort) NIA else NRA
-        return super.transform(expr)
-    }
-
-    override fun transform(expr: KRealPiExpr): KExpr<KRealSort> {
-        usedTheories += NRAT
-        return super.transform(expr)
-    }
-
-    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> {
-        usedTheories += NRAT
-        return super.transform(expr)
-    }
-
-    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> {
-        usedTheories += NRAT
         return super.transform(expr)
     }
 

@@ -139,10 +139,21 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
 import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealNumExpr
 import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -417,6 +428,17 @@ interface KTransformer : KTransformerBase {
     override fun transform(expr: KRealPiExpr): KExpr<KRealSort> = transformApp(expr)
     override fun transform(expr: KRealSinExpr): KExpr<KRealSort> = transformApp(expr)
     override fun transform(expr: KRealCosExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealTanExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealCotExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealSecExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealCscExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealAsinExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealAcosExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealAtanExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealAcotExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealAsecExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealAcscExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealExpExpr): KExpr<KRealSort> = transformApp(expr)
 
     // quantifier transformers
     override fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort> = with(ctx) {

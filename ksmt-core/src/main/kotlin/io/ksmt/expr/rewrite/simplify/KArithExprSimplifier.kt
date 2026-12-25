@@ -13,9 +13,20 @@ import io.ksmt.expr.KLtArithExpr
 import io.ksmt.expr.KModIntExpr
 import io.ksmt.expr.KMulArithExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
 import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
 import io.ksmt.expr.KToIntRealExpr
@@ -246,28 +257,82 @@ interface KArithExprSimplifier : KExprSimplifierBase {
         )
 
     fun KContext.preprocess(expr: KRealSinExpr): KExpr<KRealSort> = expr
-    fun KContext.postRewriteRealSin(arg: KExpr<KRealSort>): KExpr<KRealSort> =
-        simplifyRealSin(arg)
+    fun KContext.postRewriteRealSin(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealSin(arg)
 
     override fun transform(expr: KRealSinExpr): KExpr<KRealSort> =
-        simplifyExpr(
-            expr = expr,
-            a0 = expr.arg,
-            preprocess = { preprocess(it) },
-            simplifier = { arg -> postRewriteRealSin(arg) }
-        )
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealSin(it) }
 
     fun KContext.preprocess(expr: KRealCosExpr): KExpr<KRealSort> = expr
-    fun KContext.postRewriteRealCos(arg: KExpr<KRealSort>): KExpr<KRealSort> =
-        simplifyRealCos(arg)
+    fun KContext.postRewriteRealCos(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealCos(arg)
 
     override fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
-        simplifyExpr(
-            expr = expr,
-            a0 = expr.arg,
-            preprocess = { preprocess(it) },
-            simplifier = { arg -> postRewriteRealCos(arg) }
-        )
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealCos(it) }
+
+    fun KContext.preprocess(expr: KRealTanExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealTan(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealTan(arg)
+
+    override fun transform(expr: KRealTanExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealTan(it) }
+
+    fun KContext.preprocess(expr: KRealCotExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealCot(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealCot(arg)
+
+    override fun transform(expr: KRealCotExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealCot(it) }
+
+    fun KContext.preprocess(expr: KRealSecExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealSec(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealSec(arg)
+
+    override fun transform(expr: KRealSecExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealSec(it) }
+
+    fun KContext.preprocess(expr: KRealCscExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealCsc(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealCsc(arg)
+
+    override fun transform(expr: KRealCscExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealCsc(it) }
+
+    fun KContext.preprocess(expr: KRealAsinExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealAsin(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealAsin(arg)
+
+    override fun transform(expr: KRealAsinExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealAsin(it) }
+
+    fun KContext.preprocess(expr: KRealAcosExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealAcos(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealAcos(arg)
+
+    override fun transform(expr: KRealAcosExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealAcos(it) }
+
+    fun KContext.preprocess(expr: KRealAtanExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealAtan(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealAtan(arg)
+
+    override fun transform(expr: KRealAtanExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealAtan(it) }
+
+    fun KContext.preprocess(expr: KRealAcotExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealAcot(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealAcot(arg)
+
+    override fun transform(expr: KRealAcotExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealAcot(it) }
+
+    fun KContext.preprocess(expr: KRealAsecExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealAsec(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealAsec(arg)
+
+    override fun transform(expr: KRealAsecExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealAsec(it) }
+
+    fun KContext.preprocess(expr: KRealAcscExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealAcsc(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealAcsc(arg)
+
+    override fun transform(expr: KRealAcscExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealAcsc(it) }
+
+    fun KContext.preprocess(expr: KRealExpExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealExp(arg: KExpr<KRealSort>): KExpr<KRealSort> = simplifyRealExp(arg)
+
+    override fun transform(expr: KRealExpExpr): KExpr<KRealSort> =
+        simplifyExpr(expr, expr.arg, { preprocess(it) }) { postRewriteRealExp(it) }
 
     fun KContext.preprocess(expr: KToRealIntExpr): KExpr<KRealSort> = expr
     fun KContext.postRewriteIntToReal(arg: KExpr<KIntSort>): KExpr<KRealSort> =

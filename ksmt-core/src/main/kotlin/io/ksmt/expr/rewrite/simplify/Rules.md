@@ -136,9 +136,29 @@ Note: todo -- additional simplification rules implemented in Z3
 18. KRealSinExpr
     * ``(sin 0) ==> 0``
     * ``(sin real.pi) ==> 0``
+    * ``(sin (/ real.pi 2)) ==> 1``
 19. KRealCosExpr
     * ``(cos 0) ==> 1``
     * ``(cos real.pi) ==> -1``
+    * ``(cos (/ real.pi 2)) ==> 0``
+20. KRealTanExpr and KRealCotExpr
+    * `tan(0) = tan(π) = cot(π/2) = 0`
+    * `tan(π/4) = cot(π/4) = 1`
+21. KRealSecExpr and KRealCscExpr
+    * `sec(0) = csc(π/2) = 1`
+    * `sec(π) = −1`
+22. KRealAsinExpr and KRealAcscExpr
+    * `asin(0) = 0`
+    * `asin(±1) = acsc(±1) = ±π/2`
+23. KRealAcosExpr and KRealAsecExpr
+    * `acos(0) = π/2`
+    * `acos(1) = asec(1) = 0`
+    * `acos(−1) = asec(−1) = π`
+24. KRealAtanExpr and KRealAcotExpr
+    * `atan(0) = 0`, `atan(±1) = ±π/4`
+    * `acot(0) = π/2`, `acot(1) = π/4`, `acot(−1) = π − π/4`
+25. KRealExpExpr
+    * `exp(0) = 1`
 
 ### Bv
 

@@ -138,10 +138,21 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
 import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealNumExpr
 import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -615,6 +626,17 @@ interface KVisitor<V> : KTransformer {
     fun visit(expr: KRealPiExpr): V = visitApp(expr)
     fun visit(expr: KRealSinExpr): V = visitApp(expr)
     fun visit(expr: KRealCosExpr): V = visitApp(expr)
+    fun visit(expr: KRealTanExpr): V = visitApp(expr)
+    fun visit(expr: KRealCotExpr): V = visitApp(expr)
+    fun visit(expr: KRealSecExpr): V = visitApp(expr)
+    fun visit(expr: KRealCscExpr): V = visitApp(expr)
+    fun visit(expr: KRealAsinExpr): V = visitApp(expr)
+    fun visit(expr: KRealAcosExpr): V = visitApp(expr)
+    fun visit(expr: KRealAtanExpr): V = visitApp(expr)
+    fun visit(expr: KRealAcotExpr): V = visitApp(expr)
+    fun visit(expr: KRealAsecExpr): V = visitApp(expr)
+    fun visit(expr: KRealAcscExpr): V = visitApp(expr)
+    fun visit(expr: KRealExpExpr): V = visitApp(expr)
 
     override fun transform(expr: KToIntRealExpr): KExpr<KIntSort> = visitExpr(expr, ::visit)
     override fun transform(expr: KIsIntRealExpr): KExpr<KBoolSort> = visitExpr(expr, ::visit)
@@ -622,6 +644,17 @@ interface KVisitor<V> : KTransformer {
     override fun transform(expr: KRealPiExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
     override fun transform(expr: KRealSinExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
     override fun transform(expr: KRealCosExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealTanExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealCotExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealSecExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealCscExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealAsinExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealAcosExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealAtanExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealAcotExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealAsecExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealAcscExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
+    override fun transform(expr: KRealExpExpr): KExpr<KRealSort> = visitExpr(expr, ::visit)
 
     // quantifier visitors
     fun visit(expr: KExistentialQuantifier): V = visitExpr(expr)

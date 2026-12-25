@@ -116,9 +116,20 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
 import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -671,6 +682,39 @@ abstract class KNonRecursiveTransformer(override val ctx: KContext) : KNonRecurs
 
     override fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
         transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCos)
+
+    override fun transform(expr: KRealTanExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealTan)
+
+    override fun transform(expr: KRealCotExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCot)
+
+    override fun transform(expr: KRealSecExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealSec)
+
+    override fun transform(expr: KRealCscExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCsc)
+
+    override fun transform(expr: KRealAsinExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAsin)
+
+    override fun transform(expr: KRealAcosExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAcos)
+
+    override fun transform(expr: KRealAtanExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAtan)
+
+    override fun transform(expr: KRealAcotExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAcot)
+
+    override fun transform(expr: KRealAsecExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAsec)
+
+    override fun transform(expr: KRealAcscExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAcsc)
+
+    override fun transform(expr: KRealExpExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealExp)
 
     // quantified expressions
     override fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort> =

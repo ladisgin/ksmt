@@ -130,10 +130,21 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
 import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealNumExpr
 import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -350,6 +361,28 @@ interface KTransformerBase {
         throw KSolverUnsupportedFeatureException("Real sine is unsupported")
     fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
         throw KSolverUnsupportedFeatureException("Real cosine is unsupported")
+    fun transform(expr: KRealTanExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real tangent is unsupported")
+    fun transform(expr: KRealCotExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real cotangent is unsupported")
+    fun transform(expr: KRealSecExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real secant is unsupported")
+    fun transform(expr: KRealCscExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real cosecant is unsupported")
+    fun transform(expr: KRealAsinExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real arcsine is unsupported")
+    fun transform(expr: KRealAcosExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real arccosine is unsupported")
+    fun transform(expr: KRealAtanExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real arctangent is unsupported")
+    fun transform(expr: KRealAcotExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real arccotangent is unsupported")
+    fun transform(expr: KRealAsecExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real arcsecant is unsupported")
+    fun transform(expr: KRealAcscExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real arccosecant is unsupported")
+    fun transform(expr: KRealExpExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real exponential is unsupported")
 
     // quantifier transformers
     fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort>

@@ -212,25 +212,21 @@ class KCvc5ExprInternalizer(
 
     override fun <T : KSort> transform(expr: KFunctionApp<T>) = with(expr) {
         transformArray(args) { args: Array<Term> ->
+            val function = decl.internalizeDecl()
             cvc5Ctx.addDeclaration(decl)
 
-            // args[0] is a function declaration
-            val decl = decl.internalizeDecl()
-
-            if (decl.hasOp()) {
-                val op = tm.termOp(decl) { op }
+            if (function.hasOp()) {
+                val op = tm.termOp(function) { op }
                 tm.mkTerm(op, args)
             } else {
-                decl.mkFunctionApp(args.asList())
+                function.mkFunctionApp(args.asList())
             }
         }
     }
 
     override fun <T : KSort> transform(expr: KConst<T>) = with(expr) {
         transform {
-            cvc5Ctx.addDeclaration(decl)
-
-            decl.internalizeDecl()
+            decl.internalizeDecl().also { cvc5Ctx.addDeclaration(decl) }
         }
     }
 

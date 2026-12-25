@@ -17,17 +17,59 @@ class KRealPiDecl internal constructor(ctx: KContext) : KConstDecl<KRealSort>(ct
     override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
 }
 
-class KRealSinDecl internal constructor(ctx: KContext) :
-    KFuncDecl1<KRealSort, KRealSort>(ctx, "sin", ctx.realSort, ctx.realSort) {
-    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealSinNoSimplify(arg)
+sealed class KRealUnaryDecl(ctx: KContext, name: String) :
+    KFuncDecl1<KRealSort, KRealSort>(ctx, name, ctx.realSort, ctx.realSort)
 
+class KRealSinDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "sin") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealSinNoSimplify(arg)
     override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
 }
-
-class KRealCosDecl internal constructor(ctx: KContext) :
-    KFuncDecl1<KRealSort, KRealSort>(ctx, "cos", ctx.realSort, ctx.realSort) {
+class KRealCosDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "cos") {
     override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealCosNoSimplify(arg)
-
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealTanDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "tan") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealTanNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealCotDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "cot") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealCotNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealSecDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "sec") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealSecNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealCscDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "csc") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealCscNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealAsinDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "asin") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealAsinNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealAcosDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "acos") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealAcosNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealAtanDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "atan") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealAtanNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealAcotDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "acot") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealAcotNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealAsecDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "asec") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealAsecNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealAcscDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "acsc") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealAcscNoSimplify(arg)
+    override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
+}
+class KRealExpDecl internal constructor(ctx: KContext) : KRealUnaryDecl(ctx, "exp") {
+    override fun KContext.apply(arg: KExpr<KRealSort>): KApp<KRealSort, KRealSort> = mkRealExpNoSimplify(arg)
     override fun <R> accept(visitor: KDeclVisitor<R>): R = visitor.visit(this)
 }
 

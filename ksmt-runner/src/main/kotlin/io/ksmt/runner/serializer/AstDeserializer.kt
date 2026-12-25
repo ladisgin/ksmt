@@ -72,11 +72,23 @@ class AstDeserializer(
         return serializationCtx.getAstByIndexOrError(serializedAstIdx)
     }
 
+    @Suppress("ComplexMethod")
     private fun AbstractBuffer.deserializeBuiltinDecl(): KDecl<*> = with(serializationCtx.ctx) {
         when (val kind = readEnum<ExprKind>()) {
             ExprKind.RealPiExpr -> mkRealPiDecl()
             ExprKind.RealSinExpr -> mkRealSinDecl()
             ExprKind.RealCosExpr -> mkRealCosDecl()
+            ExprKind.RealTanExpr -> mkRealTanDecl()
+            ExprKind.RealCotExpr -> mkRealCotDecl()
+            ExprKind.RealSecExpr -> mkRealSecDecl()
+            ExprKind.RealCscExpr -> mkRealCscDecl()
+            ExprKind.RealAsinExpr -> mkRealAsinDecl()
+            ExprKind.RealAcosExpr -> mkRealAcosDecl()
+            ExprKind.RealAtanExpr -> mkRealAtanDecl()
+            ExprKind.RealAcotExpr -> mkRealAcotDecl()
+            ExprKind.RealAsecExpr -> mkRealAsecDecl()
+            ExprKind.RealAcscExpr -> mkRealAcscDecl()
+            ExprKind.RealExpExpr -> mkRealExpDecl()
             else -> error("Unexpected built-in declaration: $kind")
         }
     }
@@ -289,6 +301,17 @@ class AstDeserializer(
             ExprKind.RealPiExpr -> mkRealPi()
             ExprKind.RealSinExpr -> deserialize(::mkRealSinNoSimplify)
             ExprKind.RealCosExpr -> deserialize(::mkRealCosNoSimplify)
+            ExprKind.RealTanExpr -> deserialize(::mkRealTanNoSimplify)
+            ExprKind.RealCotExpr -> deserialize(::mkRealCotNoSimplify)
+            ExprKind.RealSecExpr -> deserialize(::mkRealSecNoSimplify)
+            ExprKind.RealCscExpr -> deserialize(::mkRealCscNoSimplify)
+            ExprKind.RealAsinExpr -> deserialize(::mkRealAsinNoSimplify)
+            ExprKind.RealAcosExpr -> deserialize(::mkRealAcosNoSimplify)
+            ExprKind.RealAtanExpr -> deserialize(::mkRealAtanNoSimplify)
+            ExprKind.RealAcotExpr -> deserialize(::mkRealAcotNoSimplify)
+            ExprKind.RealAsecExpr -> deserialize(::mkRealAsecNoSimplify)
+            ExprKind.RealAcscExpr -> deserialize(::mkRealAcscNoSimplify)
+            ExprKind.RealExpExpr -> deserialize(::mkRealExpNoSimplify)
             ExprKind.ExistentialQuantifier -> {
                 val bounds = readAstArray()
                 mkExistentialQuantifier(readExpr(), bounds as List<KDecl<*>>)

@@ -10,11 +10,25 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 
 class RealTrigonometrySerializationTest {
+    private fun KContext.functions() = listOf(
+        mkRealSinNoSimplify(mkRealPi()),
+        mkRealCosNoSimplify(mkRealPi()),
+        mkRealTanNoSimplify(mkRealPi()),
+        mkRealCotNoSimplify(mkRealNum(1)),
+        mkRealSecNoSimplify(mkRealPi()),
+        mkRealCscNoSimplify(mkRealNum(1)),
+        mkRealAsinNoSimplify(mkRealNum(0)),
+        mkRealAcosNoSimplify(mkRealNum(1)),
+        mkRealAtanNoSimplify(mkRealNum(0)),
+        mkRealAcotNoSimplify(mkRealNum(1)),
+        mkRealAsecNoSimplify(mkRealNum(1)),
+        mkRealAcscNoSimplify(mkRealNum(1)),
+        mkRealExpNoSimplify(mkRealNum(0))
+    )
+
     @Test
-    fun preserveTrigonometricTermsAcrossContexts() {
-        fun KContext.expression() = mkArithSubNoSimplify(
-            listOf(mkRealSinNoSimplify(mkRealPi()), mkRealCosNoSimplify(mkRealPi()))
-        )
+    fun preserveUnsimplifiedTranscendentalTermsAcrossContexts() {
+        fun KContext.expression() = mkArithSubNoSimplify(functions())
 
         KContext().use { source ->
             KContext().use { target ->
@@ -28,10 +42,11 @@ class RealTrigonometrySerializationTest {
         KContext().use { source ->
             KContext().use { target ->
                 assertEquals(target.mkRealPiDecl(), transfer(source.mkRealPiDecl(), target))
-                assertEquals(target.mkRealSinDecl(), transfer(source.mkRealSinDecl(), target))
-                assertEquals(target.mkRealCosDecl(), transfer(source.mkRealCosDecl(), target))
-                val sin = source.mkFuncDecl("sin", source.realSort, listOf(source.realSort))
-                assertIs<KUninterpretedFuncDecl<*>>(transfer(sin, target))
+                for ((original, expected) in source.functions().zip(target.functions())) {
+                    assertEquals(expected.decl, transfer(original.decl, target))
+                    val symbol = source.mkFuncDecl(original.decl.name, source.realSort, listOf(source.realSort))
+                    assertIs<KUninterpretedFuncDecl<*>>(transfer(symbol, target))
+                }
             }
         }
     }
