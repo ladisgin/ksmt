@@ -2,10 +2,13 @@ package io.ksmt.expr.rewrite.simplify
 
 import io.ksmt.KContext
 import io.ksmt.expr.KExpr
+import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
 import io.ksmt.sort.KArithSort
 import io.ksmt.sort.KBoolSort
 import io.ksmt.sort.KIntSort
 import io.ksmt.sort.KRealSort
+import io.ksmt.utils.ArithUtils.bigIntegerValue
 
 fun <T : KArithSort> KContext.simplifyArithUnaryMinus(arg: KExpr<T>): KExpr<T> =
     simplifyArithUnaryMinusLight(arg, ::mkArithUnaryMinusNoSimplify)
@@ -52,3 +55,19 @@ fun KContext.simplifyRealIsInt(arg: KExpr<KRealSort>): KExpr<KBoolSort> =
 fun KContext.simplifyRealToInt(arg: KExpr<KRealSort>): KExpr<KIntSort> =
     simplifyRealToIntLight(arg, ::mkRealToIntNoSimplify)
 
+private fun KExpr<KRealSort>.isRealZero(): Boolean =
+    this is KRealNumExpr && numerator.bigIntegerValue.signum() == 0 && denominator.bigIntegerValue.signum() != 0
+
+fun KContext.simplifyRealSin(arg: KExpr<KRealSort>): KExpr<KRealSort> {
+    ensureContextMatch(arg)
+    return if (arg is KRealPiExpr || arg.isRealZero()) mkRealNum(0) else mkRealSinNoSimplify(arg)
+}
+
+fun KContext.simplifyRealCos(arg: KExpr<KRealSort>): KExpr<KRealSort> {
+    ensureContextMatch(arg)
+    return when {
+        arg is KRealPiExpr -> mkRealNum(-1)
+        arg.isRealZero() -> mkRealNum(1)
+        else -> mkRealCosNoSimplify(arg)
+    }
+}

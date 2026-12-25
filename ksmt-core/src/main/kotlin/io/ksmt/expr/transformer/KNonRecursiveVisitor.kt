@@ -116,6 +116,9 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -627,6 +630,15 @@ abstract class KNonRecursiveVisitor<V : Any>(
         visitExprAfterVisitedDefault(expr, expr.arg, ::visitApp)
 
     override fun visit(expr: KIsIntRealExpr): KExprVisitResult<V> =
+        visitExprAfterVisitedDefault(expr, expr.arg, ::visitApp)
+
+    override fun visit(expr: KRealPiExpr): KExprVisitResult<V> =
+        visitExprAfterVisitedDefault(expr, ::visitApp)
+
+    override fun visit(expr: KRealSinExpr): KExprVisitResult<V> =
+        visitExprAfterVisitedDefault(expr, expr.arg, ::visitApp)
+
+    override fun visit(expr: KRealCosExpr): KExprVisitResult<V> =
         visitExprAfterVisitedDefault(expr, expr.arg, ::visitApp)
 
     // quantified expressions

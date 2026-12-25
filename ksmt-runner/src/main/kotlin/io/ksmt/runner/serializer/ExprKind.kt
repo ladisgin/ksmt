@@ -141,4 +141,7 @@ enum class ExprKind {
     ExistentialQuantifier,
     UniversalQuantifier,
     UninterpretedSortValue,
+    RealPiExpr,
+    RealSinExpr,
+    RealCosExpr,
 }

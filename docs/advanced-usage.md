@@ -7,6 +7,7 @@ Having tried the essential scenarios, find the [advanced example](/examples/src/
 <!-- TOC -->
   * [Working with SMT formulas](#working-with-smt-formulas)
     * [Parsing formulas in SMT-LIB2 format](#parsing-formulas-in-smt-lib2-format)
+    * [Real trigonometry](#real-trigonometry)
     * [Default simplification](#default-simplification)
     * [Manual simplification](#manual-simplification)
     * [Expression substitution](#expression-substitution)
@@ -39,6 +40,38 @@ with(ctx) {
    val assertions = KZ3SMTLibParser().parse(formula)
 }
 ```
+
+### Real trigonometry
+
+Use `mkRealPi()`, `mkRealSin(x)` and `mkRealCos(x)` in a `KContext`. Sine and cosine
+take radians. For degrees, `toRadians()` builds the exact expression `x * π / 180`.
+
+```kotlin
+import io.ksmt.KContext
+import io.ksmt.solver.KTheory
+import io.ksmt.utils.KExprTheoryRequirement
+
+fun main() = KContext().use { ctx ->
+    with(ctx) {
+        val angle = mkConst("angle", realSort)
+        val height = mkRealNum(2) + mkRealCos(angle.toRadians())
+        val aboveLimit = height gt mkRealNum(3)
+        val requirements = KExprTheoryRequirement(ctx)
+        requirements.apply(aboveLimit)
+        check(KTheory.NRAT in requirements.usedTheories)
+    }
+}
+```
+
+The default simplifier evaluates sine and cosine at zero and π exactly.
+Other arguments stay symbolic. Use `mkRealSinNoSimplify` or `mkRealCosNoSimplify`
+to retain the original operation even at those points. A function declared with
+the name `sin` or `cos` remains a separate uninterpreted function.
+
+Select a solver with support for `KTheory.NRAT` (nonlinear real arithmetic
+with transcendental functions). An unsupported operation raises
+`KSolverUnsupportedFeatureException`. Use matching versions of the core and
+runner on both ends when sending these expressions to a worker.
 
 ### Default simplification
 

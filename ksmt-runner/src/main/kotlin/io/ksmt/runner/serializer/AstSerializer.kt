@@ -6,6 +6,9 @@ import io.ksmt.KAst
 import io.ksmt.decl.KDecl
 import io.ksmt.decl.KDeclVisitor
 import io.ksmt.decl.KFuncDecl
+import io.ksmt.decl.KRealCosDecl
+import io.ksmt.decl.KRealPiDecl
+import io.ksmt.decl.KRealSinDecl
 import io.ksmt.expr.KAddArithExpr
 import io.ksmt.expr.KAndBinaryExpr
 import io.ksmt.expr.KAndExpr
@@ -136,7 +139,10 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -313,6 +319,17 @@ class AstSerializer(
 
     private inner class DeclSerializer : KDeclVisitor<Unit> {
         private var serializedDecl: Int = NOT_INTERNALIZED
+
+        override fun visit(decl: KRealPiDecl) = serializeBuiltin(decl, ExprKind.RealPiExpr)
+        override fun visit(decl: KRealSinDecl) = serializeBuiltin(decl, ExprKind.RealSinExpr)
+        override fun visit(decl: KRealCosDecl) = serializeBuiltin(decl, ExprKind.RealCosExpr)
+
+        private fun serializeBuiltin(decl: KDecl<*>, kind: ExprKind) {
+            serializedDecl = decl.serializeAst {
+                writeEnum(AstKind.BuiltinDecl)
+                writeEnum(kind)
+            }
+        }
 
         override fun <S : KSort> visit(decl: KFuncDecl<S>) {
             val args = decl.argSorts.let { argSorts ->
@@ -1097,6 +1114,12 @@ class AstSerializer(
     override fun transform(expr: KRealNumExpr) = with(expr) {
         serialize(numerator, denominator)
     }
+
+    override fun transform(expr: KRealPiExpr) = with(expr) { serialize() }
+
+    override fun transform(expr: KRealSinExpr) = with(expr) { serialize(arg) }
+
+    override fun transform(expr: KRealCosExpr) = with(expr) { serialize(arg) }
 
     override fun transform(expr: KExistentialQuantifier) = with(expr) {
         transform(body) { body: Int ->

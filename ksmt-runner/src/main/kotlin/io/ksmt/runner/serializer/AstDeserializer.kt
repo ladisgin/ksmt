@@ -57,6 +57,7 @@ class AstDeserializer(
                 }
 
                 AstKind.Decl -> input.deserializeDecl()
+                AstKind.BuiltinDecl -> input.deserializeBuiltinDecl()
             }
 
             val entryEndMarker = input.readInt()
@@ -69,6 +70,15 @@ class AstDeserializer(
 
         val serializedAstIdx = input.readInt()
         return serializationCtx.getAstByIndexOrError(serializedAstIdx)
+    }
+
+    private fun AbstractBuffer.deserializeBuiltinDecl(): KDecl<*> = with(serializationCtx.ctx) {
+        when (val kind = readEnum<ExprKind>()) {
+            ExprKind.RealPiExpr -> mkRealPiDecl()
+            ExprKind.RealSinExpr -> mkRealSinDecl()
+            ExprKind.RealCosExpr -> mkRealCosDecl()
+            else -> error("Unexpected built-in declaration: $kind")
+        }
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -276,6 +286,9 @@ class AstDeserializer(
             ExprKind.ToIntRealExpr -> deserialize(::mkRealToIntNoSimplify)
             ExprKind.IsIntRealExpr -> deserialize(::mkRealIsIntNoSimplify)
             ExprKind.RealNumExpr -> mkRealNum(readExpr<KIntSort>() as KIntNumExpr, readExpr<KIntSort>() as KIntNumExpr)
+            ExprKind.RealPiExpr -> mkRealPi()
+            ExprKind.RealSinExpr -> deserialize(::mkRealSinNoSimplify)
+            ExprKind.RealCosExpr -> deserialize(::mkRealCosNoSimplify)
             ExprKind.ExistentialQuantifier -> {
                 val bounds = readAstArray()
                 mkExistentialQuantifier(readExpr(), bounds as List<KDecl<*>>)

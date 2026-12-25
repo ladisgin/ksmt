@@ -13,7 +13,9 @@ import io.ksmt.expr.KLtArithExpr
 import io.ksmt.expr.KModIntExpr
 import io.ksmt.expr.KMulArithExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
 import io.ksmt.expr.KToIntRealExpr
@@ -241,6 +243,30 @@ interface KArithExprSimplifier : KExprSimplifierBase {
             a0 = expr.arg,
             preprocess = { preprocess(it) },
             simplifier = { arg -> postRewriteRealIsInt(arg) }
+        )
+
+    fun KContext.preprocess(expr: KRealSinExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealSin(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        simplifyRealSin(arg)
+
+    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> =
+        simplifyExpr(
+            expr = expr,
+            a0 = expr.arg,
+            preprocess = { preprocess(it) },
+            simplifier = { arg -> postRewriteRealSin(arg) }
+        )
+
+    fun KContext.preprocess(expr: KRealCosExpr): KExpr<KRealSort> = expr
+    fun KContext.postRewriteRealCos(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        simplifyRealCos(arg)
+
+    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
+        simplifyExpr(
+            expr = expr,
+            a0 = expr.arg,
+            preprocess = { preprocess(it) },
+            simplifier = { arg -> postRewriteRealCos(arg) }
         )
 
     fun KContext.preprocess(expr: KToRealIntExpr): KExpr<KRealSort> = expr

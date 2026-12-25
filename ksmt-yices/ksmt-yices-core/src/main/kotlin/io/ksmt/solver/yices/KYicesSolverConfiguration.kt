@@ -11,6 +11,7 @@ import io.ksmt.solver.KTheory.LIA
 import io.ksmt.solver.KTheory.LRA
 import io.ksmt.solver.KTheory.NIA
 import io.ksmt.solver.KTheory.NRA
+import io.ksmt.solver.KTheory.NRAT
 import io.ksmt.solver.smtLib2String
 
 interface KYicesSolverConfiguration : KSolverConfiguration {
@@ -39,6 +40,9 @@ class KYicesSolverConfigurationImpl(private val config: Config) : KYicesSolverCo
 
         if (FP in theories) {
             throw KSolverUnsupportedFeatureException("Unsupported theory $FP")
+        }
+        if (NRAT in theories) {
+            throw KSolverUnsupportedFeatureException("Unsupported theory $NRAT")
         }
 
         // Yices requires MCSAT for the arithmetic theories

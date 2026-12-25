@@ -7,6 +7,7 @@ import io.ksmt.solver.KTheory.LIA
 import io.ksmt.solver.KTheory.LRA
 import io.ksmt.solver.KTheory.NIA
 import io.ksmt.solver.KTheory.NRA
+import io.ksmt.solver.KTheory.NRAT
 import io.ksmt.solver.KTheory.UF
 
 /**
@@ -14,7 +15,9 @@ import io.ksmt.solver.KTheory.UF
  * */
 enum class KTheory {
     UF, BV, FP, Array,
-    LIA, NIA, LRA, NRA
+    LIA, NIA, LRA, NRA,
+    /** Nonlinear real arithmetic with transcendental functions. */
+    NRAT
 }
 
 @Suppress("ComplexMethod", "ComplexCondition")
@@ -55,10 +58,10 @@ fun Set<KTheory>?.smtLib2String(quantifiersAllowed: Boolean = false): String = b
         append("FP")
     }
 
-    if (LIA in theories || NIA in theories || LRA in theories || NRA in theories) {
-        val hasNonLinear = NIA in theories || NRA in theories
-        val hasReal = LRA in theories || NRA in theories
-        val hasInt = LIA in theories || NIA in theories
+    val hasInt = LIA in theories || NIA in theories
+    val hasReal = LRA in theories || NRA in theories || NRAT in theories
+    if (hasInt || hasReal) {
+        val hasNonLinear = NIA in theories || NRA in theories || NRAT in theories
 
         if (hasNonLinear) {
             append("N")
@@ -75,5 +78,6 @@ fun Set<KTheory>?.smtLib2String(quantifiersAllowed: Boolean = false): String = b
         }
 
         append("A")
+        if (NRAT in theories) append("T")
     }
 }

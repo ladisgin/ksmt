@@ -133,6 +133,12 @@ Note: todo -- additional simplification rules implemented in Z3
 17. KEqExpr(KReal, KReal)
     * eval constants
     * todo: arith_rewriter.cpp:694
+18. KRealSinExpr
+    * ``(sin 0) ==> 0``
+    * ``(sin real.pi) ==> 0``
+19. KRealCosExpr
+    * ``(cos 0) ==> 1``
+    * ``(cos real.pi) ==> -1``
 
 ### Bv
 

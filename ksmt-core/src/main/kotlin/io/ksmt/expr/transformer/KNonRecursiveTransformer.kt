@@ -116,6 +116,9 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -660,6 +663,14 @@ abstract class KNonRecursiveTransformer(override val ctx: KContext) : KNonRecurs
 
     override fun transform(expr: KIsIntRealExpr): KExpr<KBoolSort> =
         transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealIsInt)
+
+    override fun transform(expr: KRealPiExpr): KExpr<KRealSort> = transformApp(expr)
+
+    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealSin)
+
+    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
+        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCos)
 
     // quantified expressions
     override fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort> =

@@ -130,7 +130,10 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -141,6 +144,7 @@ import io.ksmt.expr.KUnaryMinusArithExpr
 import io.ksmt.expr.KUninterpretedSortValue
 import io.ksmt.expr.KUniversalQuantifier
 import io.ksmt.expr.KXorExpr
+import io.ksmt.solver.KSolverUnsupportedFeatureException
 import io.ksmt.sort.KArithSort
 import io.ksmt.sort.KArray2Sort
 import io.ksmt.sort.KArray3Sort
@@ -340,6 +344,12 @@ interface KTransformerBase {
     fun transform(expr: KToIntRealExpr): KExpr<KIntSort>
     fun transform(expr: KIsIntRealExpr): KExpr<KBoolSort>
     fun transform(expr: KRealNumExpr): KExpr<KRealSort>
+    fun transform(expr: KRealPiExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real pi is unsupported")
+    fun transform(expr: KRealSinExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real sine is unsupported")
+    fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
+        throw KSolverUnsupportedFeatureException("Real cosine is unsupported")
 
     // quantifier transformers
     fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort>

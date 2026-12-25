@@ -132,8 +132,11 @@ import io.ksmt.decl.KIntToRealDecl
 import io.ksmt.decl.KIteDecl
 import io.ksmt.decl.KNotDecl
 import io.ksmt.decl.KOrDecl
+import io.ksmt.decl.KRealCosDecl
 import io.ksmt.decl.KRealIsIntDecl
 import io.ksmt.decl.KRealNumDecl
+import io.ksmt.decl.KRealPiDecl
+import io.ksmt.decl.KRealSinDecl
 import io.ksmt.decl.KRealToFpDecl
 import io.ksmt.decl.KRealToIntDecl
 import io.ksmt.decl.KSignExtDecl
@@ -282,7 +285,10 @@ import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KOrNaryExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -395,7 +401,9 @@ import io.ksmt.expr.rewrite.simplify.simplifyIntToReal
 import io.ksmt.expr.rewrite.simplify.simplifyIte
 import io.ksmt.expr.rewrite.simplify.simplifyNot
 import io.ksmt.expr.rewrite.simplify.simplifyOr
+import io.ksmt.expr.rewrite.simplify.simplifyRealCos
 import io.ksmt.expr.rewrite.simplify.simplifyRealIsInt
+import io.ksmt.expr.rewrite.simplify.simplifyRealSin
 import io.ksmt.expr.rewrite.simplify.simplifyRealToFpExpr
 import io.ksmt.expr.rewrite.simplify.simplifyRealToInt
 import io.ksmt.expr.rewrite.simplify.simplifyXor
@@ -453,6 +461,8 @@ import io.ksmt.utils.uncheckedCast
 import java.lang.Double.longBitsToDouble
 import java.lang.Float.intBitsToFloat
 import java.math.BigInteger
+
+private const val HALF_TURN_DEGREES = 180
 
 @Suppress("TooManyFunctions", "LargeClass", "unused")
 open class KContext(
@@ -1043,13 +1053,21 @@ open class KContext(
 
     private val constAppCache = mkAstInterner<KConst<out KSort>>()
 
+    // A built-in operation used as a symbol would become a fresh variable or function in a backend.
+    private fun ensureSymbol(decl: KDecl<*>) {
+        ensureContextMatch(decl)
+        require(decl !is KRealPiDecl && decl !is KRealSinDecl && decl !is KRealCosDecl) {
+            "Cannot use the built-in ${decl.name} as an uninterpreted symbol"
+        }
+    }
+
     /**
      * Create constant (function without arguments) app expression.
      *
      * @see [mkApp]
      * */
     open fun <T : KSort> mkConstApp(decl: KDecl<T>): KConst<T> = constAppCache.createIfContextActive {
-        ensureContextMatch(decl)
+        ensureSymbol(decl)
         KConst(this, decl)
     }.cast()
 
@@ -1361,7 +1379,7 @@ open class KContext(
         sort: A, function: KFuncDecl<R>
     ): KFunctionAsArray<A, R> =
         functionAsArrayCache.createIfContextActive {
-            ensureContextMatch(function)
+            ensureSymbol(function)
             KFunctionAsArray(this, sort, function)
         }.cast()
 
@@ -1383,7 +1401,8 @@ open class KContext(
     open fun <D : KSort, R : KSort> mkArrayLambda(
         indexVar: KDecl<D>, body: KExpr<R>
     ): KArrayLambda<D, R> = arrayLambdaCache.createIfContextActive {
-        ensureContextMatch(indexVar, body)
+        ensureSymbol(indexVar)
+        ensureContextMatch(body)
         KArrayLambda(this, indexVar, body)
     }.cast()
 
@@ -1395,7 +1414,9 @@ open class KContext(
     open fun <D0 : KSort, D1 : KSort, R : KSort> mkArrayLambda(
         indexVar0: KDecl<D0>, indexVar1: KDecl<D1>, body: KExpr<R>
     ): KArray2Lambda<D0, D1, R> = array2LambdaCache.createIfContextActive {
-        ensureContextMatch(indexVar0, indexVar1, body)
+        ensureSymbol(indexVar0)
+        ensureSymbol(indexVar1)
+        ensureContextMatch(body)
         KArray2Lambda(this, indexVar0, indexVar1, body)
     }.cast()
 
@@ -1407,7 +1428,10 @@ open class KContext(
     open fun <D0 : KSort, D1 : KSort, D2 : KSort, R : KSort> mkArrayLambda(
         indexVar0: KDecl<D0>, indexVar1: KDecl<D1>, indexVar2: KDecl<D2>, body: KExpr<R>
     ): KArray3Lambda<D0, D1, D2, R> = array3LambdaCache.createIfContextActive {
-        ensureContextMatch(indexVar0, indexVar1, indexVar2, body)
+        ensureSymbol(indexVar0)
+        ensureSymbol(indexVar1)
+        ensureSymbol(indexVar2)
+        ensureContextMatch(body)
         KArray3Lambda(this, indexVar0, indexVar1, indexVar2, body)
     }.cast()
 
@@ -1419,7 +1443,7 @@ open class KContext(
     open fun <R : KSort> mkArrayNLambda(
         indices: List<KDecl<*>>, body: KExpr<R>
     ): KArrayNLambda<R> = arrayNLambdaCache.createIfContextActive {
-        ensureContextMatch(indices)
+        indices.forEach(::ensureSymbol)
         ensureContextMatch(body)
 
         KArrayNLambda(this, indices, body)
@@ -1814,6 +1838,31 @@ open class KContext(
         KIsIntRealExpr(this, arg)
     }
 
+    private val realPi = KRealPiExpr(this)
+    private val realSinCache = mkAstInterner<KRealSinExpr>()
+    private val realCosCache = mkAstInterner<KRealCosExpr>()
+
+    /** Create the exact real constant π. */
+    fun mkRealPi(): KRealPiExpr = ensureContextActive { realPi }
+
+    /** Create the sine of [arg] in radians. */
+    open fun mkRealSin(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealSin, ::mkRealSinNoSimplify)
+
+    open fun mkRealSinNoSimplify(arg: KExpr<KRealSort>): KRealSinExpr = realSinCache.createIfContextActive {
+        ensureContextMatch(arg)
+        KRealSinExpr(this, arg)
+    }
+
+    /** Create the cosine of [arg] in radians. */
+    open fun mkRealCos(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealCos, ::mkRealCosNoSimplify)
+
+    open fun mkRealCosNoSimplify(arg: KExpr<KRealSort>): KRealCosExpr = realCosCache.createIfContextActive {
+        ensureContextMatch(arg)
+        KRealCosExpr(this, arg)
+    }
+
     private val realNumCache = mkAstInterner<KRealNumExpr>()
 
     /**
@@ -1878,6 +1927,12 @@ open class KContext(
 
     fun KExpr<KRealSort>.toIntExpr() = mkRealToInt(this)
     fun KExpr<KRealSort>.isIntExpr() = mkRealIsInt(this)
+
+    /** Convert degrees to radians with an exact, symbolic factor of π/180. */
+    fun KExpr<KRealSort>.toRadians(): KExpr<KRealSort> {
+        ensureContextMatch(this)
+        return this * mkRealPi() / mkRealNum(HALF_TURN_DEGREES)
+    }
 
     // bitvectors
     private val bv1Cache = mkAstInterner<KBitVec1Value>()
@@ -4273,7 +4328,7 @@ open class KContext(
     open fun mkExistentialQuantifier(body: KExpr<KBoolSort>, bounds: List<KDecl<*>>) =
         existentialQuantifierCache.createIfContextActive {
             ensureContextMatch(body)
-            ensureContextMatch(bounds)
+            bounds.forEach(::ensureSymbol)
             KExistentialQuantifier(this, body, bounds)
         }
 
@@ -4285,7 +4340,7 @@ open class KContext(
     open fun mkUniversalQuantifier(body: KExpr<KBoolSort>, bounds: List<KDecl<*>>) =
         universalQuantifierCache.createIfContextActive {
             ensureContextMatch(body)
-            ensureContextMatch(bounds)
+            bounds.forEach(::ensureSymbol)
             KUniversalQuantifier(this, body, bounds)
         }
 
@@ -4472,6 +4527,12 @@ open class KContext(
     fun mkIntNumDecl(value: String): KIntNumDecl = KIntNumDecl(this, value)
 
     // real
+    fun mkRealPiDecl(): KRealPiDecl = KRealPiDecl(this)
+
+    fun mkRealSinDecl(): KRealSinDecl = KRealSinDecl(this)
+
+    fun mkRealCosDecl(): KRealCosDecl = KRealCosDecl(this)
+
     fun mkRealIsIntDecl(): KRealIsIntDecl = KRealIsIntDecl(this)
 
     fun mkRealToIntDecl(): KRealToIntDecl = KRealToIntDecl(this)

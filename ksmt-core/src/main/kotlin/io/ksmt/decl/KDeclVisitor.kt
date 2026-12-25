@@ -76,6 +76,9 @@ interface KDeclVisitor<T> {
     fun visit(decl: KRealIsIntDecl): T = visit(decl as KFuncDecl<KBoolSort>)
     fun visit(decl: KRealToIntDecl): T = visit(decl as KFuncDecl<KIntSort>)
     fun visit(decl: KRealNumDecl): T = visit(decl as KConstDecl<KRealSort>)
+    fun visit(decl: KRealPiDecl): T = visit(decl as KConstDecl<KRealSort>)
+    fun visit(decl: KRealSinDecl): T = visit(decl as KFuncDecl<KRealSort>)
+    fun visit(decl: KRealCosDecl): T = visit(decl as KFuncDecl<KRealSort>)
 
     fun visit(decl: KBitVec1ValueDecl): T = visit(decl as KFuncDecl<KBv1Sort>)
     fun visit(decl: KBitVec8ValueDecl): T = visit(decl as KFuncDecl<KBv8Sort>)

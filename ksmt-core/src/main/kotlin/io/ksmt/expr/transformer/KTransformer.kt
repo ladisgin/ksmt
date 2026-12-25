@@ -139,7 +139,10 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -411,6 +414,9 @@ interface KTransformer : KTransformerBase {
     override fun transform(expr: KToIntRealExpr): KExpr<KIntSort> = transformApp(expr)
     override fun transform(expr: KIsIntRealExpr): KExpr<KBoolSort> = transformApp(expr)
     override fun transform(expr: KRealNumExpr): KExpr<KRealSort> = transformValue(expr)
+    override fun transform(expr: KRealPiExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> = transformApp(expr)
+    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> = transformApp(expr)
 
     // quantifier transformers
     override fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort> = with(ctx) {

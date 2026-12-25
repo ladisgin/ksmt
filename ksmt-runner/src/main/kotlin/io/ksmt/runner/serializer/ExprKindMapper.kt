@@ -130,7 +130,10 @@ import io.ksmt.expr.KNotExpr
 import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealToFpExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
@@ -626,6 +629,11 @@ class ExprKindMapper: KTransformerBase {
 
     override fun transform(expr: KRealNumExpr): KExpr<KRealSort> = expr.kind(ExprKind.RealNumExpr)
 
+    override fun transform(expr: KRealPiExpr): KExpr<KRealSort> = expr.kind(ExprKind.RealPiExpr)
+
+    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> = expr.kind(ExprKind.RealSinExpr)
+
+    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> = expr.kind(ExprKind.RealCosExpr)
 
     override fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort> = expr.kind(ExprKind.ExistentialQuantifier)
 

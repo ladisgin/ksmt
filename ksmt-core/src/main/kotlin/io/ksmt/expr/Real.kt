@@ -3,13 +3,55 @@ package io.ksmt.expr
 import io.ksmt.KContext
 import io.ksmt.cache.hash
 import io.ksmt.cache.structurallyEqual
+import io.ksmt.decl.KRealCosDecl
 import io.ksmt.decl.KRealIsIntDecl
 import io.ksmt.decl.KRealNumDecl
+import io.ksmt.decl.KRealPiDecl
+import io.ksmt.decl.KRealSinDecl
 import io.ksmt.decl.KRealToIntDecl
 import io.ksmt.expr.transformer.KTransformerBase
 import io.ksmt.sort.KBoolSort
 import io.ksmt.sort.KIntSort
 import io.ksmt.sort.KRealSort
+
+class KRealPiExpr internal constructor(ctx: KContext) : KApp<KRealSort, KRealSort>(ctx) {
+    override val sort: KRealSort get() = ctx.realSort
+    override val decl: KRealPiDecl get() = ctx.mkRealPiDecl()
+    override val args: List<KExpr<KRealSort>> get() = emptyList()
+
+    override fun accept(transformer: KTransformerBase): KExpr<KRealSort> = transformer.transform(this)
+
+    override fun internHashCode(): Int = hash()
+    override fun internEquals(other: Any): Boolean = structurallyEqual(other)
+}
+
+class KRealSinExpr internal constructor(
+    ctx: KContext,
+    val arg: KExpr<KRealSort>
+) : KApp<KRealSort, KRealSort>(ctx) {
+    override val sort: KRealSort get() = ctx.realSort
+    override val decl: KRealSinDecl get() = ctx.mkRealSinDecl()
+    override val args: List<KExpr<KRealSort>> get() = listOf(arg)
+
+    override fun accept(transformer: KTransformerBase): KExpr<KRealSort> = transformer.transform(this)
+
+    override fun internHashCode(): Int = hash(arg)
+    override fun internEquals(other: Any): Boolean = structurallyEqual(other) { arg }
+}
+
+class KRealCosExpr internal constructor(
+    ctx: KContext,
+    val arg: KExpr<KRealSort>
+) : KApp<KRealSort, KRealSort>(ctx) {
+    override val sort: KRealSort get() = ctx.realSort
+    override val decl: KRealCosDecl get() = ctx.mkRealCosDecl()
+    override val args: List<KExpr<KRealSort>> get() = listOf(arg)
+
+    override fun accept(transformer: KTransformerBase): KExpr<KRealSort> = transformer.transform(this)
+
+    override fun internHashCode(): Int = hash(arg)
+    override fun internEquals(other: Any): Boolean = structurallyEqual(other) { arg }
+}
 
 class KToIntRealExpr internal constructor(
     ctx: KContext,

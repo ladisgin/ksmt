@@ -7,6 +7,9 @@ import io.ksmt.expr.KExpr
 import io.ksmt.expr.KFunctionApp
 import io.ksmt.expr.KMulArithExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KUniversalQuantifier
 import io.ksmt.expr.transformer.KNonRecursiveTransformer
 import io.ksmt.solver.KTheory
@@ -17,6 +20,7 @@ import io.ksmt.solver.KTheory.LIA
 import io.ksmt.solver.KTheory.LRA
 import io.ksmt.solver.KTheory.NIA
 import io.ksmt.solver.KTheory.NRA
+import io.ksmt.solver.KTheory.NRAT
 import io.ksmt.solver.KTheory.UF
 import io.ksmt.sort.KArithSort
 import io.ksmt.sort.KArray2Sort
@@ -75,6 +79,21 @@ class KExprTheoryRequirement(ctx: KContext) : KNonRecursiveTransformer(ctx) {
 
     override fun <T : KArithSort> transform(expr: KPowerArithExpr<T>): KExpr<T> {
         usedTheories += if (expr.sort is KIntSort) NIA else NRA
+        return super.transform(expr)
+    }
+
+    override fun transform(expr: KRealPiExpr): KExpr<KRealSort> {
+        usedTheories += NRAT
+        return super.transform(expr)
+    }
+
+    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> {
+        usedTheories += NRAT
+        return super.transform(expr)
+    }
+
+    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> {
+        usedTheories += NRAT
         return super.transform(expr)
     }
 
