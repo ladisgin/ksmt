@@ -26,6 +26,19 @@ class RealNumeralTest {
     }
 
     @Test
+    fun compareIntegersWithUnreducedFractions() = KContext().use { ctx ->
+        with(ctx) {
+            val zero = mkRealNum(0)
+            val minusOne = mkRealNum(-1)
+            val zeroHalves = mkRealNum(0, 2)
+            assertSame(trueExpr, zero eq zeroHalves)
+            assertSame(trueExpr, minusOne eq mkRealNum(-2, 2))
+            assertSame(falseExpr, mkDistinct(listOf(zero, zeroHalves)))
+            assertSame(falseExpr, mkDistinct(listOf(zero, minusOne, zeroHalves)))
+        }
+    }
+
+    @Test
     fun simplifySelectWithUnreducedStoreIndex() =
         KContext(simplificationMode = KContext.SimplificationMode.NO_SIMPLIFY).use { ctx ->
             with(ctx) {
