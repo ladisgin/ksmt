@@ -62,6 +62,9 @@ You can also use SMT solvers across multiple theories:
 
 [^1]: IEEE Floats are supported in Yices2 using ksmt-symfpu 
 
+The optional [real SMT-LIB module](ksmt-real-smtlib/README.md) adds exact rational
+and trigonometric queries via standalone command-line solvers.
+
 ### Solver-agnostic formula representation
 
 Various scenarios are available for using SMT solvers: you can use a single solver to determine whether a formula is
