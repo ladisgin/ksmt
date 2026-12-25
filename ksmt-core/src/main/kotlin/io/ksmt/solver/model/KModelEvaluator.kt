@@ -26,6 +26,7 @@ import io.ksmt.sort.KArraySortBase
 import io.ksmt.sort.KBoolSort
 import io.ksmt.sort.KSort
 import io.ksmt.sort.KUninterpretedSort
+import io.ksmt.utils.ArithUtils.valueKey
 import io.ksmt.utils.asExpr
 import io.ksmt.utils.sampleValue
 import io.ksmt.utils.uncheckedCast
@@ -548,11 +549,12 @@ open class KModelEvaluator(
             return entriesMap[argsSearchKey(args)]
         }
 
+        // The evaluator has already simplified the query arguments, but not the entries.
         private fun KFuncInterpEntry<*>.argsSearchKey(): Any = when (this) {
-            is KFuncInterpEntryOneAry<*> -> arg
-            is KFuncInterpEntryTwoAry<*> -> Pair(arg0, arg1)
-            is KFuncInterpEntryThreeAry<*> -> Triple(arg0, arg1, arg2)
-            is KFuncInterpEntryNAry<*> -> args
+            is KFuncInterpEntryOneAry<*> -> arg.valueKey()
+            is KFuncInterpEntryTwoAry<*> -> Pair(arg0.valueKey(), arg1.valueKey())
+            is KFuncInterpEntryThreeAry<*> -> Triple(arg0.valueKey(), arg1.valueKey(), arg2.valueKey())
+            is KFuncInterpEntryNAry<*> -> args.map { it.valueKey() }
         }
 
         private fun argsSearchKey(args: List<KExpr<*>>): Any = when (arity) {

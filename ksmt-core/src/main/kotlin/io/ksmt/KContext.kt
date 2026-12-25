@@ -425,6 +425,8 @@ import io.ksmt.sort.KRealSort
 import io.ksmt.sort.KSort
 import io.ksmt.sort.KSortVisitor
 import io.ksmt.sort.KUninterpretedSort
+import io.ksmt.utils.ArithUtils.RealValue
+import io.ksmt.utils.ArithUtils.bigIntegerValue
 import io.ksmt.utils.DefaultValueSampler
 import io.ksmt.utils.FpUtils.biasFpExponent
 import io.ksmt.utils.FpUtils.fpInfExponentBiased
@@ -1815,13 +1817,26 @@ open class KContext(
     private val realNumCache = mkAstInterner<KRealNumExpr>()
 
     /**
-     * Create a Real value.
-     * */
+     * Create a Real value. With simplification enabled, fractions with a nonzero
+     * denominator are reduced before interning so equal values share a single term.
+     */
     fun mkRealNum(numerator: KIntNumExpr, denominator: KIntNumExpr): KRealNumExpr =
-        realNumCache.createIfContextActive {
-            ensureContextMatch(numerator, denominator)
+        internRealNum(numerator, denominator, simplificationMode)
+
+    internal fun internRealNum(
+        numerator: KIntNumExpr,
+        denominator: KIntNumExpr,
+        mode: SimplificationMode
+    ): KRealNumExpr = realNumCache.createIfContextActive {
+        ensureContextMatch(numerator, denominator)
+        val d = denominator.bigIntegerValue
+        if (mode == NO_SIMPLIFY || d == BigInteger.ONE || d == BigInteger.ZERO) {
             KRealNumExpr(this, numerator, denominator)
+        } else {
+            val reduced = RealValue.create(numerator.bigIntegerValue, d)
+            KRealNumExpr(this, mkIntNum(reduced.numerator), mkIntNum(reduced.denominator))
         }
+    }
 
     /**
      * Create a Real value.

@@ -12,6 +12,7 @@ import io.ksmt.expr.KEqExpr
 import io.ksmt.expr.KExistentialQuantifier
 import io.ksmt.expr.KExpr
 import io.ksmt.expr.KInterpretedValue
+import io.ksmt.expr.KRealNumExpr
 import io.ksmt.expr.KUninterpretedSortValue
 import io.ksmt.expr.KUniversalQuantifier
 import io.ksmt.expr.rewrite.KExprUninterpretedDeclCollector
@@ -24,6 +25,7 @@ import io.ksmt.sort.KArraySortBase
 import io.ksmt.sort.KBoolSort
 import io.ksmt.sort.KBvSort
 import io.ksmt.sort.KFpSort
+import io.ksmt.sort.KRealSort
 import io.ksmt.sort.KSort
 import io.ksmt.sort.KUninterpretedSort
 import io.ksmt.utils.uncheckedCast
@@ -125,11 +127,14 @@ open class KExprSimplifier(override val ctx: KContext) :
         }
     }
 
-    // We can skip values transformation since values can't be simplified
+    // In NO_SIMPLIFY mode different real literals can denote the same value.
     override fun <T : KSort> exprTransformationRequired(expr: KExpr<T>): Boolean =
-        expr !is KInterpretedValue<T>
+        expr !is KInterpretedValue<T> ||
+            (expr is KRealNumExpr && ctx.simplificationMode == KContext.SimplificationMode.NO_SIMPLIFY)
 
-    // Interpreted values can't be simplified.
+    override fun transform(expr: KRealNumExpr): KExpr<KRealSort> =
+        ctx.internRealNum(expr.numerator, expr.denominator, KContext.SimplificationMode.SIMPLIFY)
+
     override fun <T : KSort> transformValue(expr: KInterpretedValue<T>): KExpr<T> = expr
 
     override fun <T : KSort, A : KSort> transformApp(expr: KApp<T, A>): KExpr<T> =

@@ -17,6 +17,7 @@ import io.ksmt.sort.KArray3Sort
 import io.ksmt.sort.KArraySortBase
 import io.ksmt.sort.KArrayNSort
 import io.ksmt.sort.KSort
+import io.ksmt.utils.ArithUtils.valueKey
 import io.ksmt.utils.asExpr
 import io.ksmt.utils.uncheckedCast
 
@@ -140,7 +141,7 @@ sealed class KArrayStoreBase<A : KArraySortBase<R>, R : KSort>(
         val cachedIndex = cacheKind % numIndices
         val nodeCacheEnabled = cachedIndex == cacheKind
 
-        val index = getIndex(cachedIndex)
+        val index = getIndex(cachedIndex).valueKey()
 
         /**
          * Index is not an interpreted value --> current array is uninterpreted.
@@ -243,6 +244,7 @@ sealed class KArrayStoreBase<A : KArraySortBase<R>, R : KSort>(
         // Select index and store index are indistinguishable. We can't perform fast lookup.
         if (index !is KInterpretedValue<*> || currentIndex !is KInterpretedValue<*>) return this
 
+        val key = index.valueKey()
         var lookupOwner: KArrayStoreBase<A, *> = this
         while (true) {
             /**
@@ -250,16 +252,16 @@ sealed class KArrayStoreBase<A : KArraySortBase<R>, R : KSort>(
              * Perform fast lookup.
              * */
             if (lookupOwner.cacheKind == indexKind) {
-                return lookupOwner.lookupCachedIndex(index)
+                return lookupOwner.lookupCachedIndex(key)
             }
 
-            val lookupOwnerIndex = lookupOwner.getIndex(indexKind)
+            val lookupOwnerIndex = lookupOwner.getIndex(indexKind).valueKey()
 
             /**
              * We can't proceed to the deeper node because store index is indistinguishable
              * from the select index.
              * */
-            if (lookupOwnerIndex == index || lookupOwnerIndex !is KInterpretedValue<*>) return lookupOwner
+            if (lookupOwnerIndex == key || lookupOwnerIndex !is KInterpretedValue<*>) return lookupOwner
 
             val nextArrayToLookup = lookupOwner.array
 
@@ -284,7 +286,7 @@ sealed class KArrayStoreBase<A : KArraySortBase<R>, R : KSort>(
     ): PersistentMap<KExpr<*>, KArrayStoreBase<A, *>> = if (lookup != null) {
         lookup.mutate { map ->
             for (store in parentInterpretedStores.asReversed()) {
-                map[store.getIndex(cachedIndexKind)] = store
+                map[store.getIndex(cachedIndexKind).valueKey()] = store
             }
             map[currentIndex] = this
         }
@@ -292,12 +294,12 @@ sealed class KArrayStoreBase<A : KArraySortBase<R>, R : KSort>(
         persistentHashMapOf<KExpr<*>, KArrayStoreBase<A, *>>().mutate { map ->
             map[currentIndex] = this
             for (store in parentInterpretedStores) {
-                map.putIfAbsent(store.getIndex(cachedIndexKind), store)
+                map.putIfAbsent(store.getIndex(cachedIndexKind).valueKey(), store)
             }
 
             var nestedArray: KExpr<A> = lookupOwnerStore
             while (nestedArray is KArrayStoreBase<A, *> && nestedArray != nextUninterpreted) {
-                map.putIfAbsent(nestedArray.getIndex(cachedIndexKind), nestedArray)
+                map.putIfAbsent(nestedArray.getIndex(cachedIndexKind).valueKey(), nestedArray)
                 nestedArray = nestedArray.array
             }
         }
@@ -316,7 +318,7 @@ sealed class KArrayStoreBase<A : KArraySortBase<R>, R : KSort>(
         } else {
             var array: KExpr<A> = this
             while (array is KArrayStoreBase<A, *> && array != nextUninterpreted) {
-                val storeIndex = array.getIndex(cacheKind)
+                val storeIndex = array.getIndex(cacheKind).valueKey()
                 if (storeIndex == index) return array
                 array = array.array
             }

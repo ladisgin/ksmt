@@ -13,6 +13,15 @@ import java.math.BigInteger
 
 object ArithUtils {
 
+    // Raw model entries and array stores can still contain unreduced fractions
+    // when a simplifier looks up an already reduced argument.
+    internal fun KExpr<*>.valueKey(): KExpr<*> =
+        if (this is KRealNumExpr && ctx.simplificationMode == KContext.SimplificationMode.NO_SIMPLIFY) {
+            ctx.internRealNum(numerator, denominator, KContext.SimplificationMode.SIMPLIFY)
+        } else {
+            this
+        }
+
     fun <T : KArithSort> KContext.numericValue(realValue: RealValue, sort: T): KExpr<T> = when (sort) {
         intSort -> {
             check(realValue.denominator == BigInteger.ONE) { "Integer with denominator ${realValue.denominator}" }
