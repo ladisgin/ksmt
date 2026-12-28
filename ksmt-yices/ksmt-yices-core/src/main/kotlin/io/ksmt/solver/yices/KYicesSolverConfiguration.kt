@@ -41,12 +41,9 @@ class KYicesSolverConfigurationImpl(private val config: Config) : KYicesSolverCo
         if (FP in theories) {
             throw KSolverUnsupportedFeatureException("Unsupported theory $FP")
         }
-        if (NRAT in theories) {
-            throw KSolverUnsupportedFeatureException("Unsupported theory $NRAT")
-        }
 
         // Yices requires MCSAT for the arithmetic theories
-        if (setOf(LIA, LRA, NIA, NRA).intersect(theories).isNotEmpty()) {
+        if (setOf(LIA, LRA, NIA, NRA, NRAT).intersect(theories).isNotEmpty()) {
             return
         }
 

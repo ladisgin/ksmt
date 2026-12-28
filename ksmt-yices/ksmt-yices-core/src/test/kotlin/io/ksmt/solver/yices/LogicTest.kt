@@ -1,6 +1,7 @@
 package io.ksmt.solver.yices
 
 import io.ksmt.KContext
+import io.ksmt.solver.KSolverStatus
 import io.ksmt.solver.KSolverUnsupportedFeatureException
 import io.ksmt.solver.KTheory
 import io.ksmt.solver.KTheory.Array
@@ -12,6 +13,7 @@ import io.ksmt.solver.KTheory.NRA
 import io.ksmt.solver.KTheory.NRAT
 import io.ksmt.solver.KTheory.UF
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 
@@ -20,10 +22,12 @@ class LogicTest {
     private val solver = KYicesSolver(ctx)
 
     @Test
-    fun rejectTranscendentalArithmetic() {
-        assertFailsWith<KSolverUnsupportedFeatureException> {
-            solver.configure { optimizeForTheories(setOf(NRAT)) }
-        }
+    fun rejectOnlyRemainingTranscendentalTerms() = with(ctx) {
+        solver.configure { optimizeForTheories(setOf(NRAT)) }
+        val x = mkConst("x", realSort)
+        assertFailsWith<KSolverUnsupportedFeatureException> { solver.assert(x eq mkRealPi()) }
+        solver.assert(x eq mkRealSin(mkRealPi()))
+        assertEquals(KSolverStatus.SAT, solver.check())
     }
 
     @Test

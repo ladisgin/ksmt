@@ -1,8 +1,8 @@
 package io.ksmt.decl
 
 import io.ksmt.KContext
-import io.ksmt.expr.KApp
 import io.ksmt.expr.KExpr
+import io.ksmt.expr.KApp
 import io.ksmt.expr.KRealPiExpr
 import io.ksmt.sort.KBoolSort
 import io.ksmt.sort.KIntSort

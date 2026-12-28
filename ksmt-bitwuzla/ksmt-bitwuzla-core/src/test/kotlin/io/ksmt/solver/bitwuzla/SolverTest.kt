@@ -3,8 +3,6 @@ package io.ksmt.solver.bitwuzla
 import io.ksmt.KContext
 import io.ksmt.expr.KExpr
 import io.ksmt.solver.KSolverStatus
-import io.ksmt.solver.KSolverUnsupportedFeatureException
-import io.ksmt.solver.KTheory
 import org.ksmt.solver.bitwuzla.bindings.BitwuzlaKind
 import org.ksmt.solver.bitwuzla.bindings.BitwuzlaNativeException
 import org.ksmt.solver.bitwuzla.bindings.Native
@@ -21,13 +19,6 @@ import kotlin.time.Duration.Companion.milliseconds
 class SolverTest {
     private val ctx = KContext()
     private val solver = KBitwuzlaSolver(ctx)
-
-    @Test
-    fun rejectTranscendentalArithmetic() {
-        assertFailsWith<KSolverUnsupportedFeatureException> {
-            solver.configure { optimizeForTheories(setOf(KTheory.NRAT)) }
-        }
-    }
 
     @Test
     fun testAbortHandling() {

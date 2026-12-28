@@ -4,7 +4,6 @@ import com.microsoft.z3.Params
 import io.ksmt.solver.KSolverConfiguration
 import io.ksmt.solver.KSolverException
 import io.ksmt.solver.KSolverUniversalConfigurationBuilder
-import io.ksmt.solver.KSolverUnsupportedFeatureException
 import io.ksmt.solver.KTheory
 import io.ksmt.solver.KTheory.Array
 import io.ksmt.solver.KTheory.BV
@@ -13,7 +12,6 @@ import io.ksmt.solver.KTheory.LIA
 import io.ksmt.solver.KTheory.LRA
 import io.ksmt.solver.KTheory.NIA
 import io.ksmt.solver.KTheory.NRA
-import io.ksmt.solver.KTheory.NRAT
 import io.ksmt.solver.KTheory.UF
 import io.ksmt.solver.smtLib2String
 
@@ -75,9 +73,6 @@ class KZ3SolverLazyConfiguration(params: Params) : KZ3SolverConfigurationImpl(pa
     private var quantifiersAllowed: Boolean = false
 
     override fun optimizeForTheories(theories: Set<KTheory>?, quantifiersAllowed: Boolean) {
-        if (theories != null && NRAT in theories) {
-            throw KSolverUnsupportedFeatureException("Unsupported theory $NRAT")
-        }
         this.theories = theories
         this.quantifiersAllowed = quantifiersAllowed
     }

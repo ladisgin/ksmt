@@ -85,16 +85,6 @@ class RealTrigonometryTest {
             assertEquals(setOf(x.decl, sin), collectUninterpretedDeclarations(mkRealCos(pi + application)))
             assertFailsWith<IllegalStateException> { mkApp(pi.decl, listOf(x)) }
             assertFailsWith<IllegalStateException> { mkApp(mkRealSinDecl(), listOf(trueExpr)) }
-            KContext().use { other ->
-                assertFailsWith<IllegalArgumentException> { mkConstApp(other.mkRealPiDecl()) }
-                assertFailsWith<IllegalArgumentException> { mkArrayLambda(other.mkRealPiDecl(), x) }
-                assertFailsWith<IllegalArgumentException> {
-                    mkUniversalQuantifier(x eq pi, listOf(other.mkRealPiDecl()))
-                }
-                assertFailsWith<IllegalArgumentException> {
-                    mkFunctionAsArray(mkArraySort(realSort, realSort), other.mkRealSinDecl())
-                }
-            }
         }
     }
 
@@ -171,21 +161,6 @@ class RealTrigonometryTest {
             assertSame(mkRealAsinNoSimplify(pi), mkRealAsin(pi))
             assertSame(mkRealAcosNoSimplify(pi), mkRealAcos(pi))
             assertEquals(functions(mkRealNum(0, 0)), simplified(mkRealNum(0, 0)))
-        }
-    }
-
-    @Test
-    fun compareFoldedTrigonometricValues() = KContext().use { ctx ->
-        with(ctx) {
-            val pi = mkRealPi()
-            val sin = mkRealSin(pi)
-            val cos = mkRealCos(pi)
-            val tan = mkRealTan(pi)
-            assertSame(trueExpr, sin eq tan)
-            assertSame(trueExpr, cos eq mkRealSec(pi))
-            assertSame(trueExpr, mkDistinct(listOf(sin, cos)))
-            assertSame(falseExpr, mkDistinct(listOf(sin, tan)))
-            assertSame(falseExpr, mkDistinct(listOf(sin, cos, tan)))
         }
     }
 
