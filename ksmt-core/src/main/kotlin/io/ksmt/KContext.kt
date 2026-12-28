@@ -132,8 +132,22 @@ import io.ksmt.decl.KIntToRealDecl
 import io.ksmt.decl.KIteDecl
 import io.ksmt.decl.KNotDecl
 import io.ksmt.decl.KOrDecl
+import io.ksmt.decl.KRealAcosDecl
+import io.ksmt.decl.KRealAcotDecl
+import io.ksmt.decl.KRealAcscDecl
+import io.ksmt.decl.KRealAsecDecl
+import io.ksmt.decl.KRealAsinDecl
+import io.ksmt.decl.KRealAtanDecl
+import io.ksmt.decl.KRealCosDecl
+import io.ksmt.decl.KRealCotDecl
+import io.ksmt.decl.KRealCscDecl
+import io.ksmt.decl.KRealExpDecl
 import io.ksmt.decl.KRealIsIntDecl
 import io.ksmt.decl.KRealNumDecl
+import io.ksmt.decl.KRealPiDecl
+import io.ksmt.decl.KRealSecDecl
+import io.ksmt.decl.KRealSinDecl
+import io.ksmt.decl.KRealTanDecl
 import io.ksmt.decl.KRealToFpDecl
 import io.ksmt.decl.KRealToIntDecl
 import io.ksmt.decl.KSignExtDecl
@@ -282,8 +296,23 @@ import io.ksmt.expr.KOrBinaryExpr
 import io.ksmt.expr.KOrExpr
 import io.ksmt.expr.KOrNaryExpr
 import io.ksmt.expr.KPowerArithExpr
+import io.ksmt.expr.KRealAcosExpr
+import io.ksmt.expr.KRealAcotExpr
+import io.ksmt.expr.KRealAcscExpr
+import io.ksmt.expr.KRealAsecExpr
+import io.ksmt.expr.KRealAsinExpr
+import io.ksmt.expr.KRealAtanExpr
+import io.ksmt.expr.KRealCosExpr
+import io.ksmt.expr.KRealCotExpr
+import io.ksmt.expr.KRealCscExpr
+import io.ksmt.expr.KRealExpExpr
 import io.ksmt.expr.KRealNumExpr
+import io.ksmt.expr.KRealPiExpr
+import io.ksmt.expr.KRealSecExpr
+import io.ksmt.expr.KRealSinExpr
+import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
+import io.ksmt.expr.KRealUnaryExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
 import io.ksmt.expr.KToIntRealExpr
@@ -395,7 +424,20 @@ import io.ksmt.expr.rewrite.simplify.simplifyIntToReal
 import io.ksmt.expr.rewrite.simplify.simplifyIte
 import io.ksmt.expr.rewrite.simplify.simplifyNot
 import io.ksmt.expr.rewrite.simplify.simplifyOr
+import io.ksmt.expr.rewrite.simplify.simplifyRealAcos
+import io.ksmt.expr.rewrite.simplify.simplifyRealAcot
+import io.ksmt.expr.rewrite.simplify.simplifyRealAcsc
+import io.ksmt.expr.rewrite.simplify.simplifyRealAsec
+import io.ksmt.expr.rewrite.simplify.simplifyRealAsin
+import io.ksmt.expr.rewrite.simplify.simplifyRealAtan
+import io.ksmt.expr.rewrite.simplify.simplifyRealCos
+import io.ksmt.expr.rewrite.simplify.simplifyRealCot
+import io.ksmt.expr.rewrite.simplify.simplifyRealCsc
+import io.ksmt.expr.rewrite.simplify.simplifyRealExp
 import io.ksmt.expr.rewrite.simplify.simplifyRealIsInt
+import io.ksmt.expr.rewrite.simplify.simplifyRealSec
+import io.ksmt.expr.rewrite.simplify.simplifyRealSin
+import io.ksmt.expr.rewrite.simplify.simplifyRealTan
 import io.ksmt.expr.rewrite.simplify.simplifyRealToFpExpr
 import io.ksmt.expr.rewrite.simplify.simplifyRealToInt
 import io.ksmt.expr.rewrite.simplify.simplifyXor
@@ -451,6 +493,8 @@ import io.ksmt.utils.uncheckedCast
 import java.lang.Double.longBitsToDouble
 import java.lang.Float.intBitsToFloat
 import java.math.BigInteger
+
+private const val HALF_TURN_DEGREES = 180
 
 @Suppress("TooManyFunctions", "LargeClass", "unused")
 open class KContext(
@@ -1812,6 +1856,111 @@ open class KContext(
         KIsIntRealExpr(this, arg)
     }
 
+    private val realPi = KRealPiExpr(this)
+    private val realUnaryCache = mkAstInterner<KRealUnaryExpr>()
+
+    /** Create the exact real constant π. */
+    fun mkRealPi(): KRealPiExpr = ensureContextActive { realPi }
+
+    private inline fun <reified E : KRealUnaryExpr> mkRealUnaryNoSimplify(
+        arg: KExpr<KRealSort>,
+        create: (KContext, KExpr<KRealSort>) -> E
+    ): E = realUnaryCache.createIfContextActive {
+        ensureContextMatch(arg)
+        create(this, arg)
+    }.cast()
+
+    /** Create the sine of [arg] in radians. */
+    open fun mkRealSin(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealSin, ::mkRealSinNoSimplify)
+
+    open fun mkRealSinNoSimplify(arg: KExpr<KRealSort>): KRealSinExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealSinExpr)
+
+    /** Create the cosine of [arg] in radians. */
+    open fun mkRealCos(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealCos, ::mkRealCosNoSimplify)
+
+    open fun mkRealCosNoSimplify(arg: KExpr<KRealSort>): KRealCosExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealCosExpr)
+
+    /** Create the tangent of [arg] in radians. */
+    open fun mkRealTan(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealTan, ::mkRealTanNoSimplify)
+
+    open fun mkRealTanNoSimplify(arg: KExpr<KRealSort>): KRealTanExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealTanExpr)
+
+    /** Create the cotangent of [arg] in radians. */
+    open fun mkRealCot(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealCot, ::mkRealCotNoSimplify)
+
+    open fun mkRealCotNoSimplify(arg: KExpr<KRealSort>): KRealCotExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealCotExpr)
+
+    /** Create the secant of [arg] in radians. */
+    open fun mkRealSec(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealSec, ::mkRealSecNoSimplify)
+
+    open fun mkRealSecNoSimplify(arg: KExpr<KRealSort>): KRealSecExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealSecExpr)
+
+    /** Create the cosecant of [arg] in radians. */
+    open fun mkRealCsc(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealCsc, ::mkRealCscNoSimplify)
+
+    open fun mkRealCscNoSimplify(arg: KExpr<KRealSort>): KRealCscExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealCscExpr)
+
+    /** Create the arcsine of [arg] in radians. */
+    open fun mkRealAsin(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealAsin, ::mkRealAsinNoSimplify)
+
+    open fun mkRealAsinNoSimplify(arg: KExpr<KRealSort>): KRealAsinExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealAsinExpr)
+
+    /** Create the arccosine of [arg] in radians. */
+    open fun mkRealAcos(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealAcos, ::mkRealAcosNoSimplify)
+
+    open fun mkRealAcosNoSimplify(arg: KExpr<KRealSort>): KRealAcosExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealAcosExpr)
+
+    /** Create the arctangent of [arg] in radians. */
+    open fun mkRealAtan(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealAtan, ::mkRealAtanNoSimplify)
+
+    open fun mkRealAtanNoSimplify(arg: KExpr<KRealSort>): KRealAtanExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealAtanExpr)
+
+    /** Create the arccotangent of [arg] in (0, π). */
+    open fun mkRealAcot(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealAcot, ::mkRealAcotNoSimplify)
+
+    open fun mkRealAcotNoSimplify(arg: KExpr<KRealSort>): KRealAcotExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealAcotExpr)
+
+    /** Create the arcsecant of [arg] in radians. */
+    open fun mkRealAsec(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealAsec, ::mkRealAsecNoSimplify)
+
+    open fun mkRealAsecNoSimplify(arg: KExpr<KRealSort>): KRealAsecExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealAsecExpr)
+
+    /** Create the arccosecant of [arg] in radians. */
+    open fun mkRealAcsc(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealAcsc, ::mkRealAcscNoSimplify)
+
+    open fun mkRealAcscNoSimplify(arg: KExpr<KRealSort>): KRealAcscExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealAcscExpr)
+
+    /** Create the natural exponential of [arg]. */
+    open fun mkRealExp(arg: KExpr<KRealSort>): KExpr<KRealSort> =
+        mkSimplified(arg, KContext::simplifyRealExp, ::mkRealExpNoSimplify)
+
+    open fun mkRealExpNoSimplify(arg: KExpr<KRealSort>): KRealExpExpr =
+        mkRealUnaryNoSimplify(arg, ::KRealExpExpr)
+
     private val realNumCache = mkAstInterner<KRealNumExpr>()
 
     /**
@@ -1863,6 +2012,12 @@ open class KContext(
 
     fun KExpr<KRealSort>.toIntExpr() = mkRealToInt(this)
     fun KExpr<KRealSort>.isIntExpr() = mkRealIsInt(this)
+
+    /** Convert degrees to radians with an exact, symbolic factor of π/180. */
+    fun KExpr<KRealSort>.toRadians(): KExpr<KRealSort> {
+        ensureContextMatch(this)
+        return this * mkRealPi() / mkRealNum(HALF_TURN_DEGREES)
+    }
 
     // bitvectors
     private val bv1Cache = mkAstInterner<KBitVec1Value>()
@@ -4457,6 +4612,34 @@ open class KContext(
     fun mkIntNumDecl(value: String): KIntNumDecl = KIntNumDecl(this, value)
 
     // real
+    fun mkRealPiDecl(): KRealPiDecl = KRealPiDecl(this)
+
+    fun mkRealSinDecl(): KRealSinDecl = KRealSinDecl(this)
+
+    fun mkRealCosDecl(): KRealCosDecl = KRealCosDecl(this)
+
+    fun mkRealTanDecl(): KRealTanDecl = KRealTanDecl(this)
+
+    fun mkRealCotDecl(): KRealCotDecl = KRealCotDecl(this)
+
+    fun mkRealSecDecl(): KRealSecDecl = KRealSecDecl(this)
+
+    fun mkRealCscDecl(): KRealCscDecl = KRealCscDecl(this)
+
+    fun mkRealAsinDecl(): KRealAsinDecl = KRealAsinDecl(this)
+
+    fun mkRealAcosDecl(): KRealAcosDecl = KRealAcosDecl(this)
+
+    fun mkRealAtanDecl(): KRealAtanDecl = KRealAtanDecl(this)
+
+    fun mkRealAcotDecl(): KRealAcotDecl = KRealAcotDecl(this)
+
+    fun mkRealAsecDecl(): KRealAsecDecl = KRealAsecDecl(this)
+
+    fun mkRealAcscDecl(): KRealAcscDecl = KRealAcscDecl(this)
+
+    fun mkRealExpDecl(): KRealExpDecl = KRealExpDecl(this)
+
     fun mkRealIsIntDecl(): KRealIsIntDecl = KRealIsIntDecl(this)
 
     fun mkRealToIntDecl(): KRealToIntDecl = KRealToIntDecl(this)

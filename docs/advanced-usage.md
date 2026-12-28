@@ -7,6 +7,7 @@ Having tried the essential scenarios, find the [advanced example](/examples/src/
 <!-- TOC -->
   * [Working with SMT formulas](#working-with-smt-formulas)
     * [Parsing formulas in SMT-LIB2 format](#parsing-formulas-in-smt-lib2-format)
+    * [Real trigonometry](#real-trigonometry)
     * [Default simplification](#default-simplification)
     * [Manual simplification](#manual-simplification)
     * [Expression substitution](#expression-substitution)
@@ -39,6 +40,62 @@ with(ctx) {
    val assertions = KZ3SMTLibParser().parse(formula)
 }
 ```
+
+### Real trigonometry
+
+Use `mkRealPi()` for exact π. The following `KContext` methods take a real
+expression and return a real expression. Angles are in radians. For degrees,
+`toRadians()` builds the exact expression `x * π / 180`.
+
+| Function | Builder | Inverse | Principal range of the inverse |
+| --- | --- | --- | --- |
+| Sine | `mkRealSin(x)` | `mkRealAsin(x)` | [−π/2, π/2] |
+| Cosine | `mkRealCos(x)` | `mkRealAcos(x)` | [0, π] |
+| Tangent | `mkRealTan(x)` | `mkRealAtan(x)` | (−π/2, π/2) |
+| Cotangent | `mkRealCot(x)` | `mkRealAcot(x)` | (0, π) |
+| Secant | `mkRealSec(x)` | `mkRealAsec(x)` | [0, π] excluding π/2 |
+| Cosecant | `mkRealCsc(x)` | `mkRealAcsc(x)` | [−π/2, π/2] excluding 0 |
+
+`mkRealExp(x)` builds the natural exponential eˣ. All these operations belong
+to nonlinear real arithmetic with transcendental functions (`KTheory.NRAT`).
+
+```kotlin
+import io.ksmt.KContext
+import io.ksmt.solver.KTheory
+import io.ksmt.utils.KExprTheoryRequirement
+
+fun main() = KContext().use { ctx ->
+    with(ctx) {
+        val angle = mkConst("angle", realSort)
+        val height = mkRealNum(2) + mkRealCos(angle.toRadians())
+        val aboveLimit = height gt mkRealNum(3)
+        val requirements = KExprTheoryRequirement(ctx)
+        requirements.apply(aboveLimit)
+        check(KTheory.NRAT in requirements.usedTheories)
+    }
+}
+```
+
+The default simplifier uses [exact identities](../ksmt-core/src/main/kotlin/io/ksmt/expr/rewrite/simplify/Rules.md)
+such as `exp(0) = 1` and `asin(−1) = −π/2`. Use the `NoSimplify` variant of
+each builder, for example `mkRealAcosNoSimplify(x)`, to preserve the original
+operation. A user-defined function named `sin` remains a separate symbol.
+
+When rebuilding a term from its declaration, use `mkApp(mkRealPiDecl(), emptyList())`
+or `mkApp(mkRealCosDecl(), listOf(x))`. To index cosine as an array, use
+`mkArrayLambda(x.decl, mkRealCos(x))` with a fresh real constant `x`.
+`mkConstApp` and `mkFunctionAsArray` treat their declarations as uninterpreted
+symbols, so model completion may replace a built-in with a default value.
+
+Add domain constraints explicitly when your formula requires a defined value.
+For asin and acos, require −1 ≤ x ≤ 1. For asec and acsc, require x ≤ −1 or
+x ≥ 1. Tangent and secant require a nonzero cosine, cotangent and cosecant a
+nonzero sine. Outside these domains, the solver may assign an unspecified value.
+
+Select a solver with support for `KTheory.NRAT`. A supported query can still
+return `UNKNOWN`. An unsupported operation raises
+`KSolverUnsupportedFeatureException`. Use matching versions of the core and
+runner on both ends when sending these expressions to a worker.
 
 ### Default simplification
 

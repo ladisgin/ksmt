@@ -1,6 +1,7 @@
 package io.ksmt.solver.yices
 
 import io.ksmt.KContext
+import io.ksmt.solver.KSolverUnsupportedFeatureException
 import io.ksmt.solver.KTheory
 import io.ksmt.solver.KTheory.Array
 import io.ksmt.solver.KTheory.BV
@@ -8,13 +9,22 @@ import io.ksmt.solver.KTheory.LIA
 import io.ksmt.solver.KTheory.LRA
 import io.ksmt.solver.KTheory.NIA
 import io.ksmt.solver.KTheory.NRA
+import io.ksmt.solver.KTheory.NRAT
 import io.ksmt.solver.KTheory.UF
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 
 class LogicTest {
     private val ctx = KContext()
     private val solver = KYicesSolver(ctx)
+
+    @Test
+    fun rejectTranscendentalArithmetic() {
+        assertFailsWith<KSolverUnsupportedFeatureException> {
+            solver.configure { optimizeForTheories(setOf(NRAT)) }
+        }
+    }
 
     @Test
     fun testSetAllLogic() {

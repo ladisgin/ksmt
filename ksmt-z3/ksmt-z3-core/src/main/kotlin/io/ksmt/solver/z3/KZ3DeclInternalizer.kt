@@ -3,15 +3,15 @@ package io.ksmt.solver.z3
 import com.microsoft.z3.Native
 import io.ksmt.decl.KConstDecl
 import io.ksmt.decl.KDecl
-import io.ksmt.decl.KDeclVisitor
 import io.ksmt.decl.KFuncDecl
 import io.ksmt.solver.util.KExprLongInternalizerBase.Companion.NOT_INTERNALIZED
+import io.ksmt.solver.util.KSolverDeclInternalizer
 import io.ksmt.sort.KSort
 
 open class KZ3DeclInternalizer(
     private val z3Ctx: KZ3Context,
     private val sortInternalizer: KZ3SortInternalizer
-) : KDeclVisitor<Unit> {
+) : KSolverDeclInternalizer<Unit> {
     private val nCtx = z3Ctx.nCtx
     private var lastInternalizedDecl: Long = NOT_INTERNALIZED
 

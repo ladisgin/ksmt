@@ -2,15 +2,15 @@ package io.ksmt.solver.yices
 
 import io.ksmt.decl.KConstDecl
 import io.ksmt.decl.KDecl
-import io.ksmt.decl.KDeclVisitor
 import io.ksmt.decl.KFuncDecl
 import io.ksmt.solver.util.KExprIntInternalizerBase.Companion.NOT_INTERNALIZED
+import io.ksmt.solver.util.KSolverDeclInternalizer
 import io.ksmt.sort.KSort
 
 open class KYicesDeclSortInternalizer(
     private val yicesCtx: KYicesContext,
     private val sortInternalizer: KYicesSortInternalizer
-) : KDeclVisitor<Unit> {
+) : KSolverDeclInternalizer<Unit> {
     private var internalizedDeclSort: YicesSort = NOT_INTERNALIZED
 
     override fun <S : KSort> visit(decl: KFuncDecl<S>) {

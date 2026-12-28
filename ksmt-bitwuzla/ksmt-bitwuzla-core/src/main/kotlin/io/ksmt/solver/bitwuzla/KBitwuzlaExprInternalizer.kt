@@ -2,7 +2,6 @@ package io.ksmt.solver.bitwuzla
 
 import io.ksmt.decl.KConstDecl
 import io.ksmt.decl.KDecl
-import io.ksmt.decl.KDeclVisitor
 import io.ksmt.decl.KFuncDecl
 import io.ksmt.expr.KAddArithExpr
 import io.ksmt.expr.KAndBinaryExpr
@@ -163,6 +162,7 @@ import org.ksmt.solver.bitwuzla.bindings.BitwuzlaSort
 import org.ksmt.solver.bitwuzla.bindings.BitwuzlaTerm
 import org.ksmt.solver.bitwuzla.bindings.Native
 import io.ksmt.solver.util.KExprLongInternalizerBase
+import io.ksmt.solver.util.KSolverDeclInternalizer
 import io.ksmt.sort.KArithSort
 import io.ksmt.sort.KArray2Sort
 import io.ksmt.sort.KArray3Sort
@@ -1595,7 +1595,7 @@ open class KBitwuzlaExprInternalizer(val bitwuzlaCtx: KBitwuzlaContext) : KExprL
     open class FunctionSortInternalizer(
         private val bitwuzlaCtx: KBitwuzlaContext,
         private val sortInternalizer: SortInternalizer
-    ) : KDeclVisitor<Unit> {
+    ) : KSolverDeclInternalizer<Unit> {
         private var declSort: BitwuzlaSort = NOT_INTERNALIZED
 
         override fun <S : KSort> visit(decl: KFuncDecl<S>) {
