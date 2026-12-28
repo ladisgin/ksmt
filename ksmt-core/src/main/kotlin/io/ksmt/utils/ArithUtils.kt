@@ -13,8 +13,8 @@ import java.math.BigInteger
 
 object ArithUtils {
 
-    // Raw model entries and array stores can still contain unreduced fractions
-    // when a simplifier looks up an already reduced argument.
+    // Compare literal values without changing the original NO_SIMPLIFY terms.
+    @PublishedApi
     internal fun KExpr<*>.valueKey(): KExpr<*> =
         if (this is KRealNumExpr && ctx.simplificationMode == KContext.SimplificationMode.NO_SIMPLIFY) {
             ctx.internRealNum(numerator, denominator, KContext.SimplificationMode.SIMPLIFY)

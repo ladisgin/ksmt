@@ -12,7 +12,7 @@ import io.ksmt.sort.KArray3Sort
 import io.ksmt.sort.KArrayNSort
 import io.ksmt.sort.KArraySort
 import io.ksmt.sort.KSort
-import io.ksmt.utils.uncheckedCast
+import io.ksmt.utils.ArithUtils.valueKey
 
 fun <D : KSort, R : KSort> KContext.simplifyArrayStore(
     array: KExpr<KArraySort<D, R>>,
@@ -48,7 +48,7 @@ fun <D : KSort, R : KSort> KContext.simplifyArraySelect(
 ): KExpr<R> = simplifySelectFromArrayStore(
     array = array,
     index = index,
-    storeIndexMatch = { store: KArrayStore<D, R>, idx: KExpr<D> -> idx == store.index },
+    storeIndexMatch = { store: KArrayStore<D, R>, idx: KExpr<D> -> sameIndex(idx, store.index) },
     storeIndexDistinct = { store: KArrayStore<D, R>, idx: KExpr<D> -> areDistinct(idx, store.index) }
 ) { array2, i ->
     simplifyArraySelectLambda(array2, i, cont = ::mkArraySelectNoSimplify)
@@ -63,7 +63,7 @@ fun <D0 : KSort, D1 : KSort, R : KSort> KContext.simplifyArraySelect(
     index0 = index0,
     index1 = index1,
     storeIndexMatch = { store: KArray2Store<D0, D1, R>, idx0: KExpr<D0>, idx1: KExpr<D1> ->
-        idx0 == store.index0 && idx1 == store.index1
+        sameIndex(idx0, store.index0) && sameIndex(idx1, store.index1)
     },
     storeIndexDistinct = { store: KArray2Store<D0, D1, R>, idx0: KExpr<D0>, idx1: KExpr<D1> ->
         areDistinct(idx0, store.index0) || areDistinct(idx1, store.index1)
@@ -83,7 +83,7 @@ fun <D0 : KSort, D1 : KSort, D2 : KSort, R : KSort> KContext.simplifyArraySelect
     index1 = index1,
     index2 = index2,
     storeIndexMatch = { store: KArray3Store<D0, D1, D2, R>, idx0: KExpr<D0>, idx1: KExpr<D1>, idx2: KExpr<D2> ->
-        idx0 == store.index0 && idx1 == store.index1 && idx2 == store.index2
+        sameIndex(idx0, store.index0) && sameIndex(idx1, store.index1) && sameIndex(idx2, store.index2)
     },
     storeIndexDistinct = { store: KArray3Store<D0, D1, D2, R>, idx0: KExpr<D0>, idx1: KExpr<D1>, idx2: KExpr<D2> ->
         areDistinct(idx0, store.index0)
@@ -100,13 +100,18 @@ fun <R : KSort> KContext.simplifyArrayNSelect(
 ): KExpr<R> = simplifyArrayNSelectFromArrayStore(
     array = array,
     indices = indices,
-    storeIndexMatch = { store: KArrayNStore<R>, idxs: List<KExpr<*>> -> store.indices == idxs },
+    storeIndexMatch = { store: KArrayNStore<R>, idxs: List<KExpr<*>> ->
+        idxs.size == store.indices.size && idxs.indices.all { sameIndex(idxs[it], store.indices[it]) }
+    },
     storeIndexDistinct = { store: KArrayNStore<R>, idxs: List<KExpr<*>> ->
-        idxs.zip(store.indices).any { areDistinct(it.first.uncheckedCast(), it.second) }
+        idxs.indices.any { areDistinct(idxs[it], store.indices[it]) }
     }
 ) { array2, indices2 ->
     simplifyArrayNSelectLambda(array2, indices2, cont = ::mkArrayNSelectNoSimplify)
 }
 
-private fun <T : KSort> areDistinct(left: KExpr<T>, right: KExpr<T>): Boolean =
-    left is KInterpretedValue<T> && right is KInterpretedValue<T> && left != right
+private fun sameIndex(left: KExpr<*>, right: KExpr<*>): Boolean =
+    left == right || left.valueKey() == right.valueKey()
+
+private fun areDistinct(left: KExpr<*>, right: KExpr<*>): Boolean =
+    left is KInterpretedValue<*> && right is KInterpretedValue<*> && !sameIndex(left, right)

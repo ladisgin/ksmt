@@ -97,13 +97,13 @@ open class KModelEvaluator(
             }
 
             if (interpretation is KFuncInterpVarsFree) {
-                return evalArrayInterpretation(expr.sort, interpretation)
+                return@getOrPut evalArrayInterpretation(expr.sort, interpretation)
             }
 
             val evaluated = evalFunction(expr.function, interpretation.vars.map { ctx.mkConstApp(it) })
 
             @Suppress("USELESS_CAST") // Exhaustive when
-            return when (expr.sort as KArraySortBase<R>) {
+            when (expr.sort as KArraySortBase<R>) {
                 is KArraySort<*, *> -> ctx.mkArrayLambda(
                     interpretation.vars.single(),
                     evaluated
@@ -126,7 +126,9 @@ open class KModelEvaluator(
                 ).uncheckedCast()
             }
         }
-        return evaluatedArray.asExpr(expr.sort).also { rewrite(it) }
+        // The model can contain unsimplified indices and values. Visit them before
+        // a surrounding select or function application consumes the array.
+        return simplifyExpr(expr, preprocess = { evaluatedArray.asExpr(expr.sort) })
     }
 
     override fun <D : KSort, R : KSort> transform(expr: KArrayLambda<D, R>): KExpr<KArraySort<D, R>> =

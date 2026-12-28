@@ -1,6 +1,7 @@
 package io.ksmt.expr.rewrite.simplify
 
 import io.ksmt.KContext
+import io.ksmt.KContext.SimplificationMode.NO_SIMPLIFY
 import io.ksmt.expr.KApp
 import io.ksmt.expr.KExpr
 import io.ksmt.expr.KInterpretedValue
@@ -8,6 +9,7 @@ import io.ksmt.expr.KIteExpr
 import io.ksmt.expr.KNotExpr
 import io.ksmt.sort.KBoolSort
 import io.ksmt.sort.KSort
+import io.ksmt.utils.ArithUtils.valueKey
 import io.ksmt.utils.uncheckedCast
 
 inline fun KContext.simplifyNotLight(
@@ -43,7 +45,7 @@ inline fun <T : KSort> KContext.simplifyEqLight(
     cont: (KExpr<T>, KExpr<T>) -> KExpr<KBoolSort>
 ): KExpr<KBoolSort> = when {
     lhs == rhs -> trueExpr
-    lhs is KInterpretedValue<T> && rhs is KInterpretedValue<T> && lhs != rhs -> falseExpr
+    lhs is KInterpretedValue<T> && rhs is KInterpretedValue<T> -> (lhs.valueKey() == rhs.valueKey()).expr
     else -> cont(lhs, rhs)
 }
 
@@ -105,11 +107,17 @@ inline fun <T : KSort> KContext.simplifyDistinctLight(
 ): KExpr<KBoolSort> {
     if (args.isEmpty() || args.size == 1) return trueExpr
 
-    // (distinct a b) ==> (not (= a b))
-    if (args.size == 2) rewriteNot(rewriteEq(args[0], args[1]))
+    // Decide a pair of values directly, without building a set or rewriting symbolic terms.
+    if (args.size == 2 && args.all { it is KInterpretedValue<*> }) {
+        return rewriteNot(rewriteEq(args[0], args[1]))
+    }
 
     // (distinct a b a) ==> false
-    val distinctArgs = args.toSet()
+    val distinctArgs = if (simplificationMode == NO_SIMPLIFY && args.first().sort == realSort) {
+        args.mapTo(hashSetOf()) { it.valueKey() }
+    } else {
+        args.toSet()
+    }
     if (distinctArgs.size < args.size) return falseExpr
 
     // All arguments are not equal and all are interpreted values ==> all are distinct
