@@ -92,7 +92,9 @@ For asin and acos, require −1 ≤ x ≤ 1. For asec and acsc, require x ≤ �
 x ≥ 1. Tangent and secant require a nonzero cosine, cotangent and cosecant a
 nonzero sine. Outside these domains, the solver may assign an unspecified value.
 
-Select a solver with support for `KTheory.NRAT`. A supported query can still
+`KTheory.NRAT` describes what a formula requires. A solver may support only
+some of these operations. Accepting `optimizeForTheories` does not guarantee
+support for every term in the formula. A supported query can still
 return `UNKNOWN`. An unsupported operation raises
 `KSolverUnsupportedFeatureException`. Use matching versions of the core and
 runner on both ends when sending these expressions to a worker.

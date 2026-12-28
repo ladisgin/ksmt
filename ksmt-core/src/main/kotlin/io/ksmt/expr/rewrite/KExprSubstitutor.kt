@@ -11,6 +11,7 @@ import io.ksmt.expr.KArrayNLambda
 import io.ksmt.expr.KExistentialQuantifier
 import io.ksmt.expr.KExpr
 import io.ksmt.expr.KFunctionAsArray
+import io.ksmt.expr.KRealUnaryExpr
 import io.ksmt.expr.KUniversalQuantifier
 import io.ksmt.expr.rewrite.KExprUninterpretedDeclCollector.Companion.collectUninterpretedDeclarations
 import io.ksmt.expr.transformer.KNonRecursiveTransformer
@@ -20,6 +21,7 @@ import io.ksmt.sort.KArrayNSort
 import io.ksmt.sort.KArraySort
 import io.ksmt.sort.KArraySortBase
 import io.ksmt.sort.KBoolSort
+import io.ksmt.sort.KRealSort
 import io.ksmt.sort.KSort
 import io.ksmt.utils.uncheckedCast
 
@@ -54,6 +56,17 @@ open class KExprSubstitutor(ctx: KContext) : KNonRecursiveTransformer(ctx) {
         val substitution: KDecl<T> = declDeclSubstitution[expr.decl]?.uncheckedCast() ?: return transformExpr(expr)
         val transformedApp = substitution.apply(expr.args)
         return transformExpr(transformedApp)
+    }
+
+    override fun transformRealUnary(
+        expr: KRealUnaryExpr,
+        rebuild: KContext.(KExpr<KRealSort>) -> KExpr<KRealSort>
+    ): KExpr<KRealSort> {
+        if (declDeclSubstitution.isEmpty() || expr.decl !in declDeclSubstitution) {
+            return super.transformRealUnary(expr, rebuild)
+        }
+        // Preserve the operator until transformApp replaces it, even if its new argument is a constant.
+        return super.transformRealUnary(expr) { arg -> mkApp(expr.decl, listOf(arg)) }
     }
 
     override fun <A : KArraySortBase<R>, R : KSort> transform(expr: KFunctionAsArray<A, R>): KExpr<A> {

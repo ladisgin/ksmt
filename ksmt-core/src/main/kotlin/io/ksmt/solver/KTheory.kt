@@ -16,7 +16,10 @@ import io.ksmt.solver.KTheory.UF
 enum class KTheory {
     UF, BV, FP, Array,
     LIA, NIA, LRA, NRA,
-    /** Nonlinear real arithmetic with transcendental functions. */
+    /**
+     * Nonlinear real arithmetic with transcendental functions.
+     * Solver adapters may support a subset of the operations in this theory.
+     */
     NRAT
 }
 

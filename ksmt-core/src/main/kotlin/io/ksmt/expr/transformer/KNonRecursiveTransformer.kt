@@ -131,6 +131,7 @@ import io.ksmt.expr.KRealSecExpr
 import io.ksmt.expr.KRealSinExpr
 import io.ksmt.expr.KRealTanExpr
 import io.ksmt.expr.KRealToFpExpr
+import io.ksmt.expr.KRealUnaryExpr
 import io.ksmt.expr.KRemIntExpr
 import io.ksmt.expr.KSubArithExpr
 import io.ksmt.expr.KToIntRealExpr
@@ -677,44 +678,24 @@ abstract class KNonRecursiveTransformer(override val ctx: KContext) : KNonRecurs
 
     override fun transform(expr: KRealPiExpr): KExpr<KRealSort> = transformApp(expr)
 
-    override fun transform(expr: KRealSinExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealSin)
+    internal open fun transformRealUnary(
+        expr: KRealUnaryExpr,
+        rebuild: KContext.(KExpr<KRealSort>) -> KExpr<KRealSort>
+    ): KExpr<KRealSort> = transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, rebuild)
 
-    override fun transform(expr: KRealCosExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCos)
-
-    override fun transform(expr: KRealTanExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealTan)
-
-    override fun transform(expr: KRealCotExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCot)
-
-    override fun transform(expr: KRealSecExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealSec)
-
-    override fun transform(expr: KRealCscExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealCsc)
-
-    override fun transform(expr: KRealAsinExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAsin)
-
-    override fun transform(expr: KRealAcosExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAcos)
-
-    override fun transform(expr: KRealAtanExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAtan)
-
-    override fun transform(expr: KRealAcotExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAcot)
-
-    override fun transform(expr: KRealAsecExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAsec)
-
-    override fun transform(expr: KRealAcscExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealAcsc)
-
-    override fun transform(expr: KRealExpExpr): KExpr<KRealSort> =
-        transformExprAfterTransformedDefault(expr, expr.arg, ::transformApp, KContext::mkRealExp)
+    override fun transform(expr: KRealSinExpr) = transformRealUnary(expr, KContext::mkRealSin)
+    override fun transform(expr: KRealCosExpr) = transformRealUnary(expr, KContext::mkRealCos)
+    override fun transform(expr: KRealTanExpr) = transformRealUnary(expr, KContext::mkRealTan)
+    override fun transform(expr: KRealCotExpr) = transformRealUnary(expr, KContext::mkRealCot)
+    override fun transform(expr: KRealSecExpr) = transformRealUnary(expr, KContext::mkRealSec)
+    override fun transform(expr: KRealCscExpr) = transformRealUnary(expr, KContext::mkRealCsc)
+    override fun transform(expr: KRealAsinExpr) = transformRealUnary(expr, KContext::mkRealAsin)
+    override fun transform(expr: KRealAcosExpr) = transformRealUnary(expr, KContext::mkRealAcos)
+    override fun transform(expr: KRealAtanExpr) = transformRealUnary(expr, KContext::mkRealAtan)
+    override fun transform(expr: KRealAcotExpr) = transformRealUnary(expr, KContext::mkRealAcot)
+    override fun transform(expr: KRealAsecExpr) = transformRealUnary(expr, KContext::mkRealAsec)
+    override fun transform(expr: KRealAcscExpr) = transformRealUnary(expr, KContext::mkRealAcsc)
+    override fun transform(expr: KRealExpExpr) = transformRealUnary(expr, KContext::mkRealExp)
 
     // quantified expressions
     override fun transform(expr: KExistentialQuantifier): KExpr<KBoolSort> =

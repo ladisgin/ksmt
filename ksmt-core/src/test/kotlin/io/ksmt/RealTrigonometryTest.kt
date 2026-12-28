@@ -79,6 +79,9 @@ class RealTrigonometryTest {
             val application = sin.apply(listOf(x))
             assertNotSame<KExpr<KRealSort>>(x, pi)
             assertNotSame(mkRealSin(x), application)
+            val requirements = KExprTheoryRequirement(ctx)
+            requirements.apply(application)
+            assertEquals(setOf(KTheory.UF, KTheory.LRA), requirements.usedTheories)
             assertEquals(setOf(x.decl, sin), collectUninterpretedDeclarations(mkRealCos(pi + application)))
             assertFailsWith<IllegalStateException> { mkApp(pi.decl, listOf(x)) }
             assertFailsWith<IllegalStateException> { mkApp(mkRealSinDecl(), listOf(trueExpr)) }
@@ -183,6 +186,25 @@ class RealTrigonometryTest {
             assertSame(trueExpr, mkDistinct(listOf(sin, cos)))
             assertSame(falseExpr, mkDistinct(listOf(sin, tan)))
             assertSame(falseExpr, mkDistinct(listOf(sin, cos, tan)))
+        }
+    }
+
+    @Test
+    fun substituteFunctionAndArgumentBeforeFolding() = KContext().use { ctx ->
+        with(ctx) {
+            val x = mkConst("x", realSort)
+            val sin = mkRealSin(x)
+            val zero = mkRealNum(0)
+            val replaceArg = KExprSubstitutor(ctx).apply { substitute(x, zero) }
+            assertSame(zero, replaceArg.apply(sin))
+
+            val replaceBoth = KExprSubstitutor(ctx).apply {
+                substitute(x, zero)
+                substitute(mkRealSinDecl(), mkRealCosDecl())
+            }
+            val result = replaceBoth.apply(sin)
+            assertSame(mkRealCosNoSimplify(zero), result)
+            assertSame(mkRealNum(1), KExprSimplifier(ctx).apply(result))
         }
     }
 
