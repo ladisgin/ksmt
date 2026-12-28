@@ -467,6 +467,7 @@ import io.ksmt.sort.KRealSort
 import io.ksmt.sort.KSort
 import io.ksmt.sort.KSortVisitor
 import io.ksmt.sort.KUninterpretedSort
+import io.ksmt.utils.ArithUtils.degreesToRadians
 import io.ksmt.utils.DefaultValueSampler
 import io.ksmt.utils.FpUtils.biasFpExponent
 import io.ksmt.utils.FpUtils.fpInfExponentBiased
@@ -493,8 +494,6 @@ import io.ksmt.utils.uncheckedCast
 import java.lang.Double.longBitsToDouble
 import java.lang.Float.intBitsToFloat
 import java.math.BigInteger
-
-private const val HALF_TURN_DEGREES = 180
 
 @Suppress("TooManyFunctions", "LargeClass", "unused")
 open class KContext(
@@ -2014,10 +2013,7 @@ open class KContext(
     fun KExpr<KRealSort>.isIntExpr() = mkRealIsInt(this)
 
     /** Convert degrees to radians with an exact, symbolic factor of π/180. */
-    fun KExpr<KRealSort>.toRadians(): KExpr<KRealSort> {
-        ensureContextMatch(this)
-        return this * mkRealPi() / mkRealNum(HALF_TURN_DEGREES)
-    }
+    fun KExpr<KRealSort>.toRadians() = degreesToRadians(this)
 
     // bitvectors
     private val bv1Cache = mkAstInterner<KBitVec1Value>()

@@ -9,9 +9,16 @@ import io.ksmt.expr.KIntBigNumExpr
 import io.ksmt.expr.KIntNumExpr
 import io.ksmt.expr.KRealNumExpr
 import io.ksmt.sort.KArithSort
+import io.ksmt.sort.KRealSort
 import java.math.BigInteger
 
 object ArithUtils {
+    private const val HALF_TURN_DEGREES = 180
+
+    internal fun KContext.degreesToRadians(degrees: KExpr<KRealSort>): KExpr<KRealSort> {
+        ensureContextMatch(degrees)
+        return degrees * mkRealPi() / mkRealNum(HALF_TURN_DEGREES)
+    }
 
     fun <T : KArithSort> KContext.numericValue(realValue: RealValue, sort: T): KExpr<T> = when (sort) {
         intSort -> {
